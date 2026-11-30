@@ -13,6 +13,12 @@ export async function loginUser(email, password) {
   return res.data; // -> { token, user }
 }
 
+// Staff (officers and admins) use their own door. Citizens are refused there with 403.
+export async function loginStaff(email, password) {
+  const res = await client.post("/auth/staff/login", { email, password });
+  return res.data; // -> { token, user }
+}
+
 export async function getCurrentUser() {
   const res = await client.get("/auth/me");
   return res.data.user; // /auth/me answers { user }, like register and login

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { loginUser, registerUser, getCurrentUser } from "../api/auth";
+import { loginUser, loginStaff, registerUser, getCurrentUser } from "../api/auth";
 
 const AuthContext = createContext(null);
 
@@ -24,6 +24,14 @@ const [user, setUser] = useState(null);
     return user;
   }
 
+  // The staff portal's login (/staff/login). Same session, different door.
+  async function staffLogin(email, password) {
+    const { token, user } = await loginStaff(email, password);
+    localStorage.setItem("token", token);
+    setUser(user);
+    return user;
+  }
+
   async function register(details) {
     const { token, user } = await registerUser(details);
     localStorage.setItem("token", token);
@@ -36,7 +44,7 @@ const [user, setUser] = useState(null);
     setUser(null);
   }
 
-  const value = { user, isLoggedIn: Boolean(user), checking, login, register, logout };
+  const value = { user, isLoggedIn: Boolean(user), checking, login, staffLogin, register, logout };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

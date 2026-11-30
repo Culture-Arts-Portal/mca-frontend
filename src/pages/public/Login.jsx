@@ -20,8 +20,7 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
 
   // If someone was sent here from a protected page, take them back there after logging in.
-  // Otherwise citizens go to the services, and staff to their review queue (back office).
-  const from = location.state?.from?.pathname;
+  const goTo = location.state?.from?.pathname || "/services";
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -38,9 +37,8 @@ export default function Login() {
     setSubmitting(true);
     setServerError("");
     try {
-      const user = await login(values.email.trim().toLowerCase(), values.password);
-      const isStaff = user.role === "OFFICER" || user.role === "ADMIN";
-      navigate(from || (isStaff ? "/staff" : "/services"), { replace: true });
+      await login(values.email.trim().toLowerCase(), values.password);
+      navigate(goTo, { replace: true });
     } catch (err) {
       setServerError(err.message); // e.g. "Wrong email or password"
     } finally {
@@ -58,6 +56,7 @@ export default function Login() {
       {serverError && (
         <div className="notice notice--error" role="alert">
           <strong>We couldn’t log you in.</strong> {serverError}
+          {serverError.startsWith("Staff accounts") && <> <Link to="/staff/login">Go to the staff portal</Link>.</>}
         </div>
       )}
 
