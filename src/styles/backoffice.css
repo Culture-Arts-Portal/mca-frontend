@@ -151,3 +151,13 @@
 }
 
 .preview-frame { border: 2px dashed var(--field-border); border-radius: 14px; padding: 1.5rem; background: var(--paper); }
+
+/* Staff portal shell and staff login (separate from the public site) */
+.staff-header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.staff-header__inner { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; padding-top: 0.9rem; padding-bottom: 0.9rem; }
+.staff-header__user { display: flex; align-items: center; gap: 1rem; }
+.staff-header__user span { display: grid; text-align: right; font-weight: 600; line-height: 1.2; }
+.staff-header__user small { color: var(--muted); font-weight: 400; }
+.staff-portal .pattern-band { height: 6px; }
+.staff-login { margin: 1rem auto 0; }
+.staff-login__tag { display: inline-block; margin: 0 0 0.75rem; }

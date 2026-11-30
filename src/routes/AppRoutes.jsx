@@ -10,7 +10,9 @@ import MyApplications from "../pages/citizen/MyApplications";
 import ServiceDetails from "../pages/public/ServiceDetails";
 import Apply from "../pages/citizen/Apply";
 // Back office (Person 5)
+import StaffShell from "../components/backoffice/StaffShell";
 import StaffLayout from "../components/backoffice/StaffLayout";
+import StaffLogin from "../pages/admin/StaffLogin";
 import ReviewQueue from "../pages/admin/ReviewQueue";
 import ApplicationReview from "../pages/admin/ApplicationReview";
 import Dashboard from "../pages/admin/Dashboard";
@@ -34,14 +36,20 @@ export default function AppRoutes() {
           <Route path="/apply/:slug" element={<Apply />} />
         </Route>
 
-        {/* Back office: officers and admins (Person 5) */}
-        <Route element={<ProtectedRoute roles={["OFFICER", "ADMIN"]} />}>
+        <Route path="*" element={<NotFound />} />
+      </Route>
+
+      {/* Staff portal (Person 5): its own header, footer and login, separate from the public site */}
+      <Route element={<StaffShell />}>
+        <Route path="/staff/login" element={<StaffLogin />} />
+
+        <Route element={<ProtectedRoute roles={["OFFICER", "ADMIN"]} loginPath="/staff/login" />}>
           <Route element={<StaffLayout />}>
             <Route path="/staff" element={<ReviewQueue />} />
             <Route path="/staff/applications/:referenceNo" element={<ApplicationReview />} />
 
             {/* Admins only */}
-            <Route element={<ProtectedRoute roles={["ADMIN"]} />}>
+            <Route element={<ProtectedRoute roles={["ADMIN"]} loginPath="/staff/login" deniedPath="/staff" />}>
               <Route path="/admin" element={<Dashboard />} />
               <Route path="/admin/services" element={<ServiceList />} />
               <Route path="/admin/services/new" element={<ServiceBuilder />} />
@@ -49,8 +57,6 @@ export default function AppRoutes() {
             </Route>
           </Route>
         </Route>
-
-        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );
