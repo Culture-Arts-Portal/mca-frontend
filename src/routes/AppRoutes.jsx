@@ -9,6 +9,14 @@ import NotFound from "../pages/public/NotFound";
 import MyApplications from "../pages/citizen/MyApplications";
 import ServiceDetails from "../pages/public/ServiceDetails";
 import Apply from "../pages/citizen/Apply";
+// Back office (Person 5)
+import StaffLayout from "../components/backoffice/StaffLayout";
+import ReviewQueue from "../pages/admin/ReviewQueue";
+import ApplicationReview from "../pages/admin/ApplicationReview";
+import Dashboard from "../pages/admin/Dashboard";
+import ServiceList from "../pages/admin/ServiceList";
+import ServiceBuilder from "../pages/admin/ServiceBuilder";
+
 export default function AppRoutes() {
   return (
     <Routes>
@@ -24,6 +32,22 @@ export default function AppRoutes() {
         <Route element={<ProtectedRoute />}>
           <Route path="/my-applications" element={<MyApplications />} />
           <Route path="/apply/:slug" element={<Apply />} />
+        </Route>
+
+        {/* Back office: officers and admins (Person 5) */}
+        <Route element={<ProtectedRoute roles={["OFFICER", "ADMIN"]} />}>
+          <Route element={<StaffLayout />}>
+            <Route path="/staff" element={<ReviewQueue />} />
+            <Route path="/staff/applications/:referenceNo" element={<ApplicationReview />} />
+
+            {/* Admins only */}
+            <Route element={<ProtectedRoute roles={["ADMIN"]} />}>
+              <Route path="/admin" element={<Dashboard />} />
+              <Route path="/admin/services" element={<ServiceList />} />
+              <Route path="/admin/services/new" element={<ServiceBuilder />} />
+              <Route path="/admin/services/:id/edit" element={<ServiceBuilder />} />
+            </Route>
+          </Route>
         </Route>
 
         <Route path="*" element={<NotFound />} />

@@ -5,6 +5,7 @@ export default function Navbar() {
   const { user, isLoggedIn, logout } = useAuth();
   const navigate = useNavigate();
     const firstName = user?.name?.split(" ")[0];
+  const isStaff = user?.role === "OFFICER" || user?.role === "ADMIN"; // back office (Person 5)
 
   function handleLogout() {
     logout();
@@ -26,7 +27,11 @@ export default function Navbar() {
           <NavLink to="/services">Services</NavLink>
           {isLoggedIn ? (
             <>
-              <NavLink to="/my-applications">My applications</NavLink>
+              {isStaff ? (
+                <NavLink to="/staff">Back office</NavLink>
+              ) : (
+                <NavLink to="/my-applications">My applications</NavLink>
+              )}
               <span className="navbar__user">Hi, {firstName}</span>
               <button type="button" className="btn btn--small btn--ghost" onClick={handleLogout}>
                 Log out
