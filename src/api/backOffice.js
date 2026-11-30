@@ -1,0 +1,53 @@
+import client from "./client";
+
+// Every back office call (officers and admins) lives here, so pages never build URLs themselves.
+// client.js already adds the login token and unwraps { success, data, message } into res.data.
+
+// ---------- Officer: applications ----------
+
+// statuses: e.g. ["SUBMITTED", "UNDER_REVIEW"] (empty = the backend's default: open applications)
+export async function getQueue({ statuses = [], service = "" } = {}) {
+  const params = {};
+  if (statuses.length) params.status = statuses.join(",");
+  if (service) params.service = service;
+  const res = await client.get("/applications/queue", { params });
+  return res.data;
+}
+
+export async function getApplication(referenceNo) {
+  const res = await client.get(`/applications/${encodeURIComponent(referenceNo)}`);
+  return res.data;
+}
+
+// action: "APPROVE" | "REJECT" | "RETURN". Returns the updated application.
+export async function decideApplication(id, action, comment) {
+  const res = await client.patch(`/applications/${id}/status`, { action, comment });
+  return res.data;
+}
+
+// ---------- Admin: dashboard and service builder ----------
+
+export async function getStats() {
+  const res = await client.get("/admin/stats");
+  return res.data;
+}
+
+export async function getAllServices() {
+  const res = await client.get("/admin/services");
+  return res.data;
+}
+
+export async function getServiceForEditing(id) {
+  const res = await client.get(`/admin/services/${id}`);
+  return res.data;
+}
+
+export async function createService(service) {
+  const res = await client.post("/services", service);
+  return res.data;
+}
+
+export async function updateService(id, service) {
+  const res = await client.put(`/services/${id}`, service);
+  return res.data;
+}
