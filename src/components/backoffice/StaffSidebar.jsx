@@ -32,6 +32,7 @@ export default function StaffSidebar() {
           <NavLink to="/admin" end className="side-link">Statistics</NavLink>
           <NavLink to="/admin/services" end className="side-link">Services and forms</NavLink>
           <NavLink to="/admin/services/new" className="side-link">New service</NavLink>
+          <NavLink to="/admin/staff" className="side-link">Staff accounts</NavLink>
         </div>
       )}
     </nav>

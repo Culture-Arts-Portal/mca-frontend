@@ -14,6 +14,7 @@ import StaffShell from "../components/backoffice/StaffShell";
 import StaffLayout from "../components/backoffice/StaffLayout";
 import StaffLogin from "../pages/admin/StaffLogin";
 import StaffHome from "../pages/admin/StaffHome";
+import StaffAccounts from "../pages/admin/StaffAccounts";
 import ReviewQueue from "../pages/admin/ReviewQueue";
 import ApplicationReview from "../pages/admin/ApplicationReview";
 import Dashboard from "../pages/admin/Dashboard";
@@ -56,6 +57,7 @@ export default function AppRoutes() {
               <Route path="/admin/services" element={<ServiceList />} />
               <Route path="/admin/services/new" element={<ServiceBuilder />} />
               <Route path="/admin/services/:id/edit" element={<ServiceBuilder />} />
+              <Route path="/admin/staff" element={<StaffAccounts />} />
             </Route>
           </Route>
         </Route>

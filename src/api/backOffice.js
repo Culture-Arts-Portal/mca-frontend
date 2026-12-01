@@ -51,3 +51,21 @@ export async function updateService(id, service) {
   const res = await client.put(`/services/${id}`, service);
   return res.data;
 }
+
+// ---------- Admin: staff accounts (case officers and administrators) ----------
+
+export async function getStaff() {
+  const res = await client.get("/admin/staff");
+  return res.data;
+}
+
+// staff = { name, email, phone?, role: "OFFICER" | "ADMIN", password }
+export async function createStaff(staff) {
+  const res = await client.post("/admin/staff", staff);
+  return res.data;
+}
+
+export async function changeStaffRole(id, role) {
+  const res = await client.patch(`/admin/staff/${id}`, { role });
+  return res.data;
+}
