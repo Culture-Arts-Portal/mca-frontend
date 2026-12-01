@@ -4,7 +4,8 @@ import { ROLE_LABELS } from "./labels";
 
 // The top bar of the staff portal. Unlike the public Navbar it has no Home / Services
 // links: staff come here to work, and citizens never see it.
-export default function StaffHeader() {
+// theme / onToggleTheme come from StaffShell (useTheme.js).
+export default function StaffHeader({ theme, onToggleTheme }) {
   const { user, isLoggedIn, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -23,6 +24,17 @@ export default function StaffHeader() {
             <small>Staff portal</small>
           </span>
         </Link>
+        <div className="staff-header__tools">
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={onToggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            <span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
+            <span className="theme-toggle__text">{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+          </button>
         {isLoggedIn && (
           <div className="staff-header__user">
             <span>
@@ -32,6 +44,7 @@ export default function StaffHeader() {
             <button type="button" className="btn btn--small btn--ghost" onClick={handleLogout}>Log out</button>
           </div>
         )}
+        </div>
       </div>
       <div className="pattern-band" aria-hidden="true" />
     </header>

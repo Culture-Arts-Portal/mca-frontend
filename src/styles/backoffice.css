@@ -247,3 +247,29 @@
 .credentials p { margin: 0.25rem 0 0.5rem; }
 .credentials pre { margin: 0 0 0.75rem; padding: 0.75rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap; font-size: 0.95rem; }
 .wrap-anywhere { overflow-wrap: anywhere; min-width: 10rem; }
+
+/* ---------- Light / dark mode switch (staff portal) ----------
+   useTheme.js sets <html data-theme="light|dark"> while the staff portal is open.
+   These win over the automatic prefers-color-scheme rules in index.css, so the button
+   works whatever the computer is set to. Same colour values as index.css. */
+:root[data-theme="light"] {
+  --green: #1f6b3a; --copper: #b8662a; --ink: #1c2321; --paper: #f6f7f4; --surface: #ffffff;
+  --line: #d9ddd6; --muted: #59625d; --danger: #b00d27; --field-border: #b9c0b6;
+  --info: #1d5fa8; --warn: #9a5b00; --success: #1f6b3a;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --green: #6fc28d; --copper: #e0965c; --ink: #e8ece9; --paper: #141a17; --surface: #1c2420;
+  --line: #2f3a34; --muted: #a3ada7; --danger: #ff8a8a; --field-border: #4a5650;
+  --info: #8ab8f0; --warn: #f0b060; --success: #6fc28d;
+  color-scheme: dark;
+}
+:root[data-theme="light"] .btn { color: #fff; }
+:root[data-theme="dark"] .btn { color: #0f1a14; }
+:root[data-theme="light"] .btn--ghost, :root[data-theme="dark"] .btn--ghost { color: var(--green); }
+
+.staff-header__tools { display: flex; align-items: center; gap: 1rem; }
+.theme-toggle { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 40px; padding: 0.3rem 0.8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+.theme-toggle:hover { border-color: var(--green); }
+.theme-toggle span[aria-hidden] { font-size: 1.05rem; line-height: 1; }
+@media (max-width: 640px) { .theme-toggle__text { display: none; } }
