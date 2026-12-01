@@ -1,63 +1,75 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { getQueue } from "../../api/backOffice";
+import { Link, useSearchParams } from "react-router-dom";
 import { getServices } from "../../api/services";
 import StatusBadge from "../../components/backoffice/StatusBadge";
-import { formatDate, waitingFor } from "../../components/backoffice/labels";
+import useCases from "../../components/backoffice/useCases";
+import { CASE_VIEWS, formatDate, isOverdue, waitingFor } from "../../components/backoffice/labels";
 
-// The tabs above the table. "mine" uses canAct from the backend: steps this user's role may act on.
-const VIEWS = [
-  { id: "mine", label: "Waiting for me", statuses: ["SUBMITTED", "UNDER_REVIEW"] },
-  { id: "open", label: "All open", statuses: ["SUBMITTED", "UNDER_REVIEW"] },
-  { id: "done", label: "Finished", statuses: ["APPROVED", "REJECTED", "RETURNED"] },
-];
-
+// /staff/cases?view=mine|open|returned|done: the case lists from the sidebar.
+// All cases load once (useCases); the tabs, counts and search just filter them in the browser.
 export default function ReviewQueue() {
-  const [viewId, setViewId] = useState("mine");
-  const [service, setService] = useState("");
-  const [services, setServices] = useState([]);
-  // The answer is stored with the filters it was for, so we know when it's out of date (= loading).
-  const [result, setResult] = useState({ key: null, rows: [], error: "" });
+  const [params, setParams] = useSearchParams();
+  const viewId = CASE_VIEWS.some((v) => v.id === params.get("view")) ? params.get("view") : "mine";
+  const view = CASE_VIEWS.find((v) => v.id === viewId);
 
-  const view = VIEWS.find((v) => v.id === viewId);
-  const key = `${view.statuses.join(",")}|${service}`;
-  const loading = result.key !== key;
+  const [service, setService] = useState("");
+  const [search, setSearch] = useState("");
+  const [services, setServices] = useState([]);
+  const { rows, loading, error, reload } = useCases(service);
 
   useEffect(() => {
     getServices().then(setServices).catch(() => setServices([]));
   }, []);
 
-  useEffect(() => {
-    let current = true; // ignore answers that arrive after the filters changed again
-    getQueue({ statuses: view.statuses, service })
-      .then((rows) => current && setResult({ key, rows, error: "" }))
-      .catch((err) => current && setResult({ key, rows: [], error: err.message }));
-    return () => { current = false; };
-  }, [key, view.statuses, service]);
+  // Search by reference number or applicant name, e.g. when an applicant phones in.
+  const term = search.trim().toLowerCase();
+  const matchesSearch = (r) =>
+    !term || r.referenceNo.toLowerCase().includes(term) || r.applicant.name.toLowerCase().includes(term);
 
-  const rows = viewId === "mine" ? result.rows.filter((r) => r.canAct) : result.rows;
+  const shown = rows.filter(view.match).filter(matchesSearch);
+  // Open work: oldest first (fair queue). Finished work: most recently changed first.
+  if (viewId === "done" || viewId === "returned") shown.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
 
   return (
-    <section>
-      <h1>Review queue</h1>
-      <p className="lead">Applications are listed oldest first, so people are served in the order they applied.</p>
+    <section className="staff-page">
+      <header className="staff-page__head">
+        <div>
+          <h1>{view.label}</h1>
+          <p className="muted">
+            {viewId === "mine" || viewId === "open" ? "Oldest first, so people are served in the order they applied." : "Most recently updated first."}
+          </p>
+        </div>
+        <button type="button" className="btn btn--small btn--ghost" onClick={reload} disabled={loading}>
+          {loading ? "Refreshing…" : "Refresh"}
+        </button>
+      </header>
+
+      <div className="tabs" role="tablist" aria-label="Case lists">
+        {CASE_VIEWS.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            role="tab"
+            aria-selected={v.id === viewId}
+            className={`tab ${v.id === viewId ? "is-on" : ""}`}
+            onClick={() => setParams({ view: v.id })}
+          >
+            {v.label} <span className="tab__count">{loading ? "…" : rows.filter(v.match).length}</span>
+          </button>
+        ))}
+      </div>
 
       <div className="toolbar">
-        <div className="tabs" role="tablist" aria-label="Which applications">
-          {VIEWS.map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              role="tab"
-              aria-selected={v.id === viewId}
-              className={`tab ${v.id === viewId ? "is-on" : ""}`}
-              onClick={() => setViewId(v.id)}
-            >
-              {v.label}
-            </button>
-          ))}
-        </div>
-
+        <label className="toolbar__filter toolbar__filter--grow">
+          <span>Search</span>
+          <input
+            className="input"
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Reference number or applicant name"
+          />
+        </label>
         <label className="toolbar__filter">
           <span>Service</span>
           <select className="input" value={service} onChange={(e) => setService(e.target.value)}>
@@ -67,22 +79,19 @@ export default function ReviewQueue() {
         </label>
       </div>
 
-      {loading && <p className="status">Loading applications…</p>}
+      {loading && <p className="status">Loading cases…</p>}
 
-      {!loading && result.error && (
-        <div className="notice notice--error" role="alert">
-          <strong>The queue couldn’t load.</strong> {result.error}
-        </div>
+      {!loading && error && (
+        <div className="notice notice--error" role="alert"><strong>Cases couldn’t load.</strong> {error}</div>
       )}
 
-      {!loading && !result.error && rows.length === 0 && (
+      {!loading && !error && shown.length === 0 && (
         <div className="notice">
-          <strong>Nothing here.</strong>{" "}
-          {viewId === "mine" ? "No applications are waiting for your role right now." : "No applications match these filters."}
+          <strong>Nothing here.</strong> {term ? `No cases match “${search.trim()}”.` : view.empty}
         </div>
       )}
 
-      {!loading && rows.length > 0 && (
+      {!loading && shown.length > 0 && (
         <div className="table-wrap">
           <table className="table">
             <thead>
@@ -96,8 +105,8 @@ export default function ReviewQueue() {
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
+              {shown.map((row) => (
+                <tr key={row.id} className={isOverdue(row) ? "row--overdue" : undefined}>
                   <td><Link to={`/staff/applications/${row.referenceNo}`} className="ref">{row.referenceNo}</Link></td>
                   <td>{row.service.name}</td>
                   <td>{row.applicant.name}</td>
@@ -108,7 +117,9 @@ export default function ReviewQueue() {
                   <td><StatusBadge status={row.status} /></td>
                   <td>
                     {formatDate(row.createdAt)}
-                    <span className="field-hint"> ({waitingFor(row.createdAt)})</span>
+                    {isOverdue(row)
+                      ? <span className="overdue-tag">Overdue · {waitingFor(row.createdAt)}</span>
+                      : <span className="field-hint"> ({waitingFor(row.createdAt)})</span>}
                   </td>
                 </tr>
               ))}

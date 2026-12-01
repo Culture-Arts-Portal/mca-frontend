@@ -24,16 +24,20 @@ export default function Dashboard() {
   if (!stats) return <p className="status">Loading dashboard…</p>;
 
   return (
-    <section>
-      <h1>Dashboard</h1>
-      <p className="lead">How the ministry’s e-services are doing right now.</p>
+    <section className="staff-page">
+      <header className="staff-page__head">
+        <div>
+          <h1>Statistics</h1>
+          <p className="muted">How the ministry’s e-services are doing right now.</p>
+        </div>
+      </header>
 
       <div className="tiles">
         <div className="tile">
           <span className="tile__label">All applications</span>
           <span className="tile__value">{stats.total}</span>
         </div>
-        <Link to="/staff" className="tile tile--link">
+        <Link to="/staff/cases?view=open" className="tile tile--link">
           <span className="tile__label">Waiting for a decision</span>
           <span className="tile__value">{stats.open}</span>
         </Link>
