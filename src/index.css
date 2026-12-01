@@ -186,4 +186,18 @@ button.btn { font: inherit; font-weight: 600; cursor: pointer; }
 .app-item__meta { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.95rem; }
 .status-badge { padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.9rem; font-weight: 700; background: color-mix(in srgb, var(--copper) 15%, var(--surface)); color: var(--copper); }
 .status-badge--approved { background: color-mix(in srgb, var(--green) 15%, var(--surface)); color: var(--green); }
-.status-badge--rejected, .status-badge--returned { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); color: var(--danger); }
+.status-badge--rejected, .status-badge--returned { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); color: var(--danger); }/* Application details (Week 6) */
+.app-detail h2 { margin-top: 2rem; }
+.app-detail__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; color: var(--muted); margin-bottom: 1rem; }
+.tracker { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.tracker__step { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; background: var(--surface); }
+.tracker__step--done { border-left-color: var(--green); }
+.tracker__step--current { border-left-color: var(--copper); }
+.tracker__step--stopped { border-left-color: var(--danger); }
+.tracker__name { font-weight: 600; }
+.tracker__state { color: var(--muted); }
+.timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.timeline__item { display: grid; gap: 0.15rem; padding-left: 1rem; border-left: 2px solid var(--line); }
+.timeline__what { font-weight: 600; }
+.timeline__when { font-size: 0.9rem; color: var(--muted); }
+.timeline__comment { margin: 0.25rem 0 0; }

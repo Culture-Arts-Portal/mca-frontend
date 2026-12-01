@@ -146,4 +146,16 @@ export function visibleValues(schema, values) {
     for (const field of visibleFields(step, values)) result[field.name] = values[field.name];
   }
   return result;
+}// How an answer appears to people: option labels instead of values, file names, counts.
+export function displayAnswer(field, value) {
+  if (value === undefined || value === null || value === "" || (Array.isArray(value) && value.length === 0)) {
+    return "Not provided";
+  }
+  if (field.type === "choice" || field.type === "select") {
+    return field.options.find((o) => o.value === value)?.label ?? value;
+  }
+  if (field.type === "file") return value.map((f) => f.name).join(", ");
+  if (field.type === "repeater") return `${value.length} added`;
+  if (field.type === "checkbox") return value ? "Yes" : "No";
+  return String(value);
 }

@@ -2,23 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { getMyApplications } from "../../api/applications";
+import { statusLabel, formatDate } from "./applicationLabels";
 
-const STATUS_LABELS = {
-  DRAFT: "Draft",
-  SUBMITTED: "Submitted",
-  UNDER_REVIEW: "Under review",
-  RETURNED: "Returned to you",
-  APPROVED: "Approved",
-  REJECTED: "Rejected",
-};
-
-function statusLabel(status) {
-  return STATUS_LABELS[status] ?? status.charAt(0) + status.slice(1).toLowerCase().replace(/_/g, " ");
-}
-
-function formatDate(iso) {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-}
 
 export default function MyApplications() {
   const { user } = useAuth();
@@ -56,7 +41,9 @@ export default function MyApplications() {
           {applications.map((app) => (
             <li key={app.id} className="app-item">
               <div>
-                <h2 className="app-item__title">{app.service.name}</h2>
+                <h2 className="app-item__title">
+  <Link to={`/my-applications/${app.referenceNo}`}>{app.service.name}</Link>
+</h2>
                 <p className="app-item__meta">{app.referenceNo} · Applied {formatDate(app.createdAt)}</p>
               </div>
               <span className={`status-badge status-badge--${app.status.toLowerCase()}`}>{statusLabel(app.status)}</span>

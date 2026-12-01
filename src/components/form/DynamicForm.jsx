@@ -1,20 +1,7 @@
 import { useRef, useState } from "react";
 import FieldInput from "./FieldInput";
-import { initialValues, labelsOf, validateStep, visibleFields, visibleValues } from "./schemaUtils";
+import { displayAnswer, initialValues, labelsOf, validateStep, visibleFields, visibleValues } from "./schemaUtils";
 
-// How an answer appears on the review screen.
-function displayAnswer(field, value) {
-  if (value === undefined || value === null || value === "" || (Array.isArray(value) && value.length === 0)) {
-    return "Not provided";
-  }
-  if (field.type === "choice" || field.type === "select") {
-    return field.options.find((o) => o.value === value)?.label ?? value;
-  }
-  if (field.type === "file") return value.map((f) => f.name).join(", ");
-  if (field.type === "repeater") return `${value.length} added`;
-  if (field.type === "checkbox") return value ? "Yes" : "No";
-  return String(value);
-}
 
 // The fee for this application. With feeRules, it depends on one of the answers.
 // Returns a number, or null if the amount isn't confirmed yet.
