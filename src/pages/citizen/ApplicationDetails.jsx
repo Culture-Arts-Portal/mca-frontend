@@ -1,8 +1,9 @@
+import { statusLabel, statusTone, formatDate, REVIEW_FINISHED } from "./applicationLabels";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getApplication } from "../../api/applications";
 import { displayAnswer, visibleFields } from "../../components/form/schemaUtils";
-import { statusLabel, formatDate } from "./applicationLabels";
+
 
 const ACTION_LABELS = {
   SUBMIT: "Submitted",
@@ -21,7 +22,7 @@ function actionLabel(action) {
 
 // Where each workflow step stands: done, current, upcoming or stopped.
 function stepState(step, app) {
-  if (app.status === "APPROVED") return "done";
+    if (REVIEW_FINISHED.includes(app.status)) return "done";
   if (step.stepOrder < app.currentStep) return "done";
   if (step.stepOrder === app.currentStep) return app.status === "REJECTED" ? "stopped" : "current";
   return "upcoming";
@@ -66,7 +67,7 @@ export default function ApplicationDetails() {
       <p><Link to="/my-applications">← My applications</Link></p>
       <h1>{app.service.name}</h1>
       <div className="app-detail__meta">
-        <span className={`status-badge status-badge--${app.status.toLowerCase()}`}>{statusLabel(app.status)}</span>
+        <span className={`status-badge--${statusTone(app.status)}`}>{statusLabel(app.status)}</span>
         <span>{app.referenceNo}</span>
         <span>Applied {formatDate(app.createdAt)}</span>
       </div>

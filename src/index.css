@@ -185,8 +185,9 @@ button.btn { font: inherit; font-weight: 600; cursor: pointer; }
 .app-item__title { margin: 0; font-size: 1.15rem; }
 .app-item__meta { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.95rem; }
 .status-badge { padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.9rem; font-weight: 700; background: color-mix(in srgb, var(--copper) 15%, var(--surface)); color: var(--copper); }
-.status-badge--approved { background: color-mix(in srgb, var(--green) 15%, var(--surface)); color: var(--green); }
-.status-badge--rejected, .status-badge--returned, .status-badge--reverted {
+.status-badge--good { background: color-mix(in srgb, var(--green) 15%, var(--surface)); color: var(--green); }
+.status-badge--action { background: color-mix(in srgb, var(--copper) 22%, var(--surface)); color: var(--copper); outline: 2px solid var(--copper); }
+.status-badge--bad { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); color: var(--danger); }
 .app-detail h2 { margin-top: 2rem; }
 .app-detail__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; color: var(--muted); margin-bottom: 1rem; }
 .tracker { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }

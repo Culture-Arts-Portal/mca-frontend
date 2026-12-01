@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { getMyApplications } from "../../api/applications";
-import { statusLabel, formatDate } from "./applicationLabels";
-
+import { statusLabel, statusTone, formatDate } from "./applicationLabels";
 
 export default function MyApplications() {
   const { user } = useAuth();
@@ -42,11 +41,11 @@ export default function MyApplications() {
             <li key={app.id} className="app-item">
               <div>
                 <h2 className="app-item__title">
-  <Link to={`/my-applications/${app.referenceNo}`}>{app.service.name}</Link>
-</h2>
+                  <Link to={`/my-applications/${app.referenceNo}`}>{app.service.name}</Link>
+                </h2>
                 <p className="app-item__meta">{app.referenceNo} · Applied {formatDate(app.createdAt)}</p>
               </div>
-              <span className={`status-badge status-badge--${app.status.toLowerCase()}`}>{statusLabel(app.status)}</span>
+              <span className={`status-badge status-badge--${statusTone(app.status)}`}>{statusLabel(app.status)}</span>
             </li>
           ))}
         </ul>
