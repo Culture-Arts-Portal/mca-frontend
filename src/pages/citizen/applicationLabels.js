@@ -5,6 +5,7 @@ const STATUS_LABELS = {
   SUBMITTED: "Submitted",
   UNDER_REVIEW: "Under review",
   RETURNED: "Returned to you",
+  REVERTED: "Returned to you",
   APPROVED: "Approved",
   REJECTED: "Rejected",
 };
