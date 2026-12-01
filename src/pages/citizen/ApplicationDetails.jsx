@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getApplication } from "../../api/applications";
 import { displayAnswer, visibleFields } from "../../components/form/schemaUtils";
-import { statusLabel, formatDate } from "./applicationLabels";
+
 
 const ACTION_LABELS = {
   SUBMIT: "Submitted",
