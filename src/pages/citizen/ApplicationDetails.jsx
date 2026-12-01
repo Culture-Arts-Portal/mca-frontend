@@ -9,6 +9,7 @@ const ACTION_LABELS = {
   APPROVE: "Approved",
   REJECT: "Rejected",
   RETURN: "Returned for changes",
+    REVERTED: "Returned for changes",
 };
 
 // Never show staff names or internal roles to citizens.
@@ -75,7 +76,7 @@ export default function ApplicationDetails() {
           <strong>The ministry needs more from you.</strong> {latestComment.comment}
         </div>
       )}
-      {app.status === "REJECTED" && latestComment && (
+          {(app.status === "REVERTED" || app.status === "RETURNED") && latestComment && (
         <div className="notice notice--error" role="status">
           <strong>Reason:</strong> {latestComment.comment}
         </div>

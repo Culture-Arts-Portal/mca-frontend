@@ -104,9 +104,15 @@ export default function Apply() {
     window.scrollTo({ top: 0 });
   }
 
-  return (
+    return (
     <section>
       <p><Link to={`/services/${slug}`}>← {service.name}</Link></p>
+      {schema.requires?.reuseDocuments?.length > 0 && (
+        <div className="notice">
+          Documents from your approved artist registration, like your NRC and work samples, are
+          included automatically. You don’t need to upload them again.
+        </div>
+      )}
       <DynamicForm key={service.slug} schema={schema} baseFee={service.fee} onSubmit={handleSubmit} />
     </section>
   );
