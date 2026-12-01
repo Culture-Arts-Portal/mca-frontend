@@ -36,3 +36,25 @@ export function waitingFor(iso) {
 }
 
 export const kwacha = (amount) => `K${Number(amount).toLocaleString("en-ZM", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+// ---------- Staff roles and case views (Week 4 workspace) ----------
+
+export const ROLE_LABELS = { OFFICER: "Case officer", ADMIN: "Administrator" };
+
+// An open case older than this is "overdue" (same rule as the admin statistics).
+export const SLA_DAYS = 7;
+
+export function isOverdue(row) {
+  return OPEN_STATUSES.includes(row.status) && Date.now() - new Date(row.createdAt).getTime() > SLA_DAYS * 86400000;
+}
+
+// Every status a staff member might look at (drafts are the applicant's own business).
+export const STAFF_STATUSES = ["SUBMITTED", "UNDER_REVIEW", "RETURNED", "APPROVED", "REJECTED", "ISSUED"];
+
+// The case lists in the sidebar. `match` decides which cases belong in each list.
+export const CASE_VIEWS = [
+  { id: "mine", label: "My cases", empty: "Nothing is waiting for your role right now.", match: (r) => r.canAct },
+  { id: "open", label: "All open cases", empty: "No cases are open.", match: (r) => OPEN_STATUSES.includes(r.status) },
+  { id: "returned", label: "Returned to applicant", empty: "No cases are waiting on applicants.", match: (r) => r.status === "RETURNED" },
+  { id: "done", label: "Completed cases", empty: "No cases have been completed yet.", match: (r) => ["APPROVED", "REJECTED", "ISSUED"].includes(r.status) },
+];

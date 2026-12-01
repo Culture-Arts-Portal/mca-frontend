@@ -8,11 +8,11 @@ export default function StaffShell() {
   return (
     <div className="layout staff-portal">
       <StaffHeader />
-      <main className="container main">
+      <main className="staff-main">
         <Outlet />
       </main>
       <footer className="footer">
-        <div className="container footer__inner">
+        <div className="staff-footer footer__inner">
           <p>Ministry of Culture and Arts: staff portal</p>
           <p>For authorised ministry staff only. Student learning project.</p>
         </div>

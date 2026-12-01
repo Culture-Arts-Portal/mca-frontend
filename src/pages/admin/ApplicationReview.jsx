@@ -110,7 +110,7 @@ export default function ApplicationReview() {
       <section className="narrow">
         <h1>Application not found</h1>
         <p className="lead">There’s no application with the reference {referenceNo}.</p>
-        <Link to="/staff" className="btn">Back to the queue</Link>
+        <Link to="/staff/cases" className="btn">Back to the cases</Link>
       </section>
     );
   }
@@ -118,7 +118,7 @@ export default function ApplicationReview() {
   if (error) {
     return (
       <section>
-        <p><Link to="/staff">← Review queue</Link></p>
+        <p><Link to="/staff/cases">← Cases</Link></p>
         <div className="notice notice--error" role="alert">
           <strong>This application couldn’t load.</strong> {error.message}
         </div>
@@ -139,7 +139,7 @@ export default function ApplicationReview() {
 
   return (
     <section>
-      <p><Link to="/staff">← Review queue</Link></p>
+      <p><Link to="/staff/cases">← Cases</Link></p>
 
       <header className="review-head">
         <div>
