@@ -1,22 +1,35 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getServiceBySlug } from "../../api/services";
+import { submitApplication } from "../../api/applications";
 import DynamicForm from "../../components/form/DynamicForm";
 
-// Files can't be shown as JSON, so describe them by name, size and type.
-function toPreview(answers) {
-  return JSON.stringify(
-    answers,
-    (key, value) => (value instanceof File ? { name: value.name, size: value.size, type: value.type } : value),
-    2
-  );
+// TEMPORARY: the backend has no upload endpoint yet and skips file fields
+// (validateFormData.js, "file uploads come later"). So file fields are optional here,
+// say so on screen, and are left out of what we send. Remove this when uploads exist.
+function withoutUploads(schema) {
+  return {
+    ...schema,
+    steps: schema.steps.map((step) => ({
+      ...step,
+      fields: step.fields.map((field) =>
+        field.type === "file"
+          ? { ...field, required: false, hint: "Uploading documents isn’t available yet. You can skip this for now." }
+          : field
+      ),
+    })),
+  };
+}
+
+function fileFieldNames(schema) {
+  return new Set(schema.steps.flatMap((s) => s.fields).filter((f) => f.type === "file").map((f) => f.name));
 }
 
 export default function Apply() {
   const { slug } = useParams();
   const [service, setService] = useState(null);
   const [error, setError] = useState(null);
-  const [submitted, setSubmitted] = useState(null);
+  const [result, setResult] = useState(null);
 
   useEffect(() => {
     getServiceBySlug(slug).then(setService).catch(setError);
@@ -51,30 +64,50 @@ export default function Apply() {
     );
   }
 
-  // Temporary: until the backend can receive applications, show what would be sent.
-  if (submitted) {
+  // Submitted: show the reference number and what happens next.
+  if (result) {
+    const fee = Number(result.fee);
+    const nextSteps = [...(service.workflowSteps ?? [])].sort((a, b) => a.stepOrder - b.stepOrder);
     return (
-      <section>
-        <h1>Form complete</h1>
-        <p className="lead">
-          Sending applications to the ministry arrives once the backend’s application endpoints are ready.
-          This is exactly what would be sent as <code>form_data</code>:
-        </p>
-        <pre className="preview">{toPreview(submitted)}</pre>
-        <button type="button" className="btn" onClick={() => setSubmitted(null)}>Back to the form</button>
+      <section className="success narrow">
+        <div className="success__icon" aria-hidden="true">✓</div>
+        <h1>Application submitted</h1>
+        <p className="lead">Keep your reference number. You’ll need it if you contact the ministry.</p>
+        <div className="ref-card">
+          <span className="ref-card__label">Reference number</span>
+          <span className="ref-card__value">{result.referenceNo}</span>
+        </div>
+        {fee > 0 && <p>Fee: <strong>K{fee.toFixed(2)}</strong>. Payment comes in a later version.</p>}
+        {nextSteps.length > 0 && (
+          <>
+            <h2>What happens next</h2>
+            <ol className="detail-list">
+              {nextSteps.map((step) => <li key={step.id}>{step.name}</li>)}
+            </ol>
+          </>
+        )}
+        <div className="hero__actions">
+          <Link to="/my-applications" className="btn">See my applications</Link>
+          <Link to="/services" className="btn btn--ghost">Back to services</Link>
+        </div>
       </section>
     );
+  }
+
+  const schema = withoutUploads(service.formSchema);
+  const skipFiles = fileFieldNames(schema);
+
+  async function handleSubmit(answers) {
+    const formData = Object.fromEntries(Object.entries(answers).filter(([name]) => !skipFiles.has(name)));
+    const submitted = await submitApplication(service.slug, formData);
+    setResult(submitted);
+    window.scrollTo({ top: 0 });
   }
 
   return (
     <section>
       <p><Link to={`/services/${slug}`}>← {service.name}</Link></p>
-      <DynamicForm
-        key={service.slug}
-        schema={service.formSchema}
-        baseFee={service.fee}
-        onSubmit={async (answers) => setSubmitted(answers)}
-      />
+      <DynamicForm key={service.slug} schema={schema} baseFee={service.fee} onSubmit={handleSubmit} />
     </section>
   );
 }
