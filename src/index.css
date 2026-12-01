@@ -175,4 +175,15 @@ button.btn { font: inherit; font-weight: 600; cursor: pointer; }
 .dform__actions { display: flex; gap: 0.75rem; margin-top: 1.75rem; }
 .dform__actions .btn { flex: 1; min-height: 52px; text-align: center; }
 .dform__actions .btn--ghost { flex: 0 0 auto; }
-.preview { max-width: 100%; overflow-x: auto; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 0.85rem; }
+.preview { max-width: 100%; overflow-x: auto; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 0.85rem; }/* Submitting and tracking applications (Week 4) */
+.success__icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: color-mix(in srgb, var(--green) 14%, var(--surface)); color: var(--green); font-size: 2rem; font-weight: 700; margin-bottom: 1rem; }
+.ref-card { display: grid; gap: 0.25rem; margin: 1.5rem 0; padding: 1.25rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.ref-card__label { font-size: 0.9rem; color: var(--muted); }
+.ref-card__value { font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; letter-spacing: 0.02em; }
+.app-list { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.75rem; }
+.app-item { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.app-item__title { margin: 0; font-size: 1.15rem; }
+.app-item__meta { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.95rem; }
+.status-badge { padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.9rem; font-weight: 700; background: color-mix(in srgb, var(--copper) 15%, var(--surface)); color: var(--copper); }
+.status-badge--approved { background: color-mix(in srgb, var(--green) 15%, var(--surface)); color: var(--green); }
+.status-badge--rejected, .status-badge--returned { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); color: var(--danger); }
