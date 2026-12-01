@@ -20,7 +20,7 @@ import ApplicationReview from "../pages/admin/ApplicationReview";
 import Dashboard from "../pages/admin/Dashboard";
 import ServiceList from "../pages/admin/ServiceList";
 import ServiceBuilder from "../pages/admin/ServiceBuilder";
-
+import ApplicationDetails from "../pages/citizen/ApplicationDetails";
 export default function AppRoutes() {
   return (
     <Routes>
@@ -35,6 +35,7 @@ export default function AppRoutes() {
         {/* Logged-in users only */}
         <Route element={<ProtectedRoute />}>
           <Route path="/my-applications" element={<MyApplications />} />
+         <Route path="/my-applications/:referenceNo" element={<ApplicationDetails />} /> 
           <Route path="/apply/:slug" element={<Apply />} />
         </Route>
 
