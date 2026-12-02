@@ -1,6 +1,9 @@
+import { useState } from "react";
+import { checkFilesBeforeUpload } from "./schemaUtils";
+
 // Draws ONE field from form_schema v1, whatever its type.
-// It doesn't decide anything itself: it shows the value it's given,
-// and reports every change upwards through onChange(newValue).
+// It shows the value it's given and reports every change upwards through onChange(newValue).
+// File fields upload straight away, using fileHandlers.upload / fileHandlers.remove.
 
 const INPUT_TYPES = { text: "text", email: "email", tel: "tel", url: "url", number: "number", date: "date", time: "time" };
 
@@ -25,12 +28,16 @@ function formatSize(bytes) {
   return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`;
 }
 
-export default function FieldInput({ field, value, onChange, errors = {}, path = field.name }) {
+export default function FieldInput({ field, value, onChange, errors = {}, path = field.name, fileHandlers }) {
+  // Only used by file fields, but hooks must always be called, so they live at the top.
+  const [busy, setBusy] = useState(false);
+  const [fileError, setFileError] = useState("");
+
   const id = `field-${path}`;
   const error = errors[path];
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
-  const describedBy = [field.hint && hintId, error && errorId].filter(Boolean).join(" ") || undefined;
+  const describedBy = [field.hint && hintId, (error || fileError) && errorId].filter(Boolean).join(" ") || undefined;
 
   const label = (
     <>
@@ -39,7 +46,7 @@ export default function FieldInput({ field, value, onChange, errors = {}, path =
     </>
   );
   const hint = field.hint && <p className="field-hint" id={hintId}>{field.hint}</p>;
-  const errorText = error && <p className="field-error" id={errorId}>{error}</p>;
+  const errorText = (error || fileError) && <p className="field-error" id={errorId}>{fileError || error}</p>;
 
   // Buttons or chips: pick one option.
   if (field.type === "choice") {
@@ -136,18 +143,53 @@ export default function FieldInput({ field, value, onChange, errors = {}, path =
     );
   }
 
-  // File picker. Files are kept in the browser for now; uploading comes with the backend endpoints.
+  // File picker: checks the files, uploads them straight away, and keeps the uploaded documents.
   if (field.type === "file") {
     const maxFiles = field.maxFiles ?? 1;
+
+    async function handlePick(e) {
+      const picked = [...e.target.files];
+      e.target.value = ""; // lets the same file be picked again later
+      if (picked.length === 0) return;
+
+      const problem = checkFilesBeforeUpload(field, picked, value.length);
+      if (problem) return setFileError(problem);
+      if (!fileHandlers) return setFileError("Uploading isn’t available here.");
+
+      setFileError("");
+      setBusy(true);
+      try {
+        const documents = await fileHandlers.upload(field, picked);
+        onChange([...value, ...documents]);
+      } catch (err) {
+        setFileError(err.message); // e.g. "NRC copy must be a PDF, JPEG or PNG file"
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function handleRemove(doc) {
+      setFileError("");
+      setBusy(true);
+      try {
+        await fileHandlers.remove(doc);
+        onChange(value.filter((d) => d.id !== doc.id));
+      } catch (err) {
+        setFileError(err.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
     return (
       <div className="field">
         <span className="field-label">{label}</span>
         {hint}
-        {value.map((file, i) => (
-          <div className="file-row" key={`${file.name}-${i}`}>
-            <span className="file-row__name">{file.name}</span>
-            <span className="field-hint">{formatSize(file.size)}</span>
-            <button type="button" className="link-btn" onClick={() => onChange(value.filter((_, j) => j !== i))}>
+        {value.map((doc) => (
+          <div className="file-row" key={doc.id}>
+            <span className="file-row__name">{doc.originalName}</span>
+            <span className="field-hint">{formatSize(doc.sizeBytes)}</span>
+            <button type="button" className="link-btn" onClick={() => handleRemove(doc)} disabled={busy}>
               Remove
             </button>
           </div>
@@ -158,16 +200,17 @@ export default function FieldInput({ field, value, onChange, errors = {}, path =
               type="file"
               accept={field.accept?.join(",")}
               multiple={maxFiles > 1}
-              onChange={(e) => {
-                onChange([...value, ...e.target.files]);
-                e.target.value = ""; // allow picking the same file again after removing it
-              }}
+              onChange={handlePick}
+              disabled={busy}
               aria-describedby={describedBy}
             />
-            <span className="upload__title">{value.length ? "Add another file" : "Choose a file"}</span>
+            <span className="upload__title">
+              {busy ? "Uploading…" : value.length ? "Add another file" : "Choose a file"}
+            </span>
             <span className="field-hint">{describeFiles(field)}</span>
           </label>
         )}
+        <p className="sr-only" aria-live="polite">{busy ? "Uploading, please wait" : ""}</p>
         {errorText}
       </div>
     );
@@ -196,6 +239,7 @@ export default function FieldInput({ field, value, onChange, errors = {}, path =
                 onChange={(v) => onChange(value.map((r, j) => (j === i ? { ...r, [sub.name]: v } : r)))}
                 errors={errors}
                 path={`${path}.${i}.${sub.name}`}
+                fileHandlers={fileHandlers}
               />
             ))}
           </div>

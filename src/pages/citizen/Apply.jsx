@@ -2,24 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getServiceBySlug } from "../../api/services";
 import { submitApplication } from "../../api/applications";
+import { uploadDocuments, deleteDocument } from "../../api/documents";
 import DynamicForm from "../../components/form/DynamicForm";
-
-// TEMPORARY: the backend has no upload endpoint yet and skips file fields
-// (validateFormData.js, "file uploads come later"). So file fields are optional here,
-// say so on screen, and are left out of what we send. Remove this when uploads exist.
-function withoutUploads(schema) {
-  return {
-    ...schema,
-    steps: schema.steps.map((step) => ({
-      ...step,
-      fields: step.fields.map((field) =>
-        field.type === "file"
-          ? { ...field, required: false, hint: "Uploading documents isn’t available yet. You can skip this for now." }
-          : field
-      ),
-    })),
-  };
-}
 
 function fileFieldNames(schema) {
   return new Set(schema.steps.flatMap((s) => s.fields).filter((f) => f.type === "file").map((f) => f.name));
@@ -77,7 +61,7 @@ export default function Apply() {
           <span className="ref-card__label">Reference number</span>
           <span className="ref-card__value">{result.referenceNo}</span>
         </div>
-        {fee > 0 && <p>Fee: <strong>K{fee.toFixed(2)}</strong>. Payment comes in a later version.</p>}
+        {fee > 0 && <p>Fee: <strong>K{fee.toFixed(2)}</strong>. You’ll be asked to pay once an officer approves it.</p>}
         {nextSteps.length > 0 && (
           <>
             <h2>What happens next</h2>
@@ -94,17 +78,26 @@ export default function Apply() {
     );
   }
 
-  const schema = withoutUploads(service.formSchema);
-  const skipFiles = fileFieldNames(schema);
+  const schema = service.formSchema;
+  const fileFields = fileFieldNames(schema);
+
+  // How file fields upload: DynamicForm passes these down to each file field.
+  const fileHandlers = {
+    upload: (field, files) => uploadDocuments(service.slug, field.name, files),
+    remove: (doc) => deleteDocument(doc.id),
+  };
 
   async function handleSubmit(answers) {
-    const formData = Object.fromEntries(Object.entries(answers).filter(([name]) => !skipFiles.has(name)));
+    // File fields hold the uploaded documents; the server only wants their ids.
+    const formData = Object.fromEntries(
+      Object.entries(answers).map(([name, value]) => [name, fileFields.has(name) ? value.map((d) => d.id) : value])
+    );
     const submitted = await submitApplication(service.slug, formData);
     setResult(submitted);
     window.scrollTo({ top: 0 });
   }
 
-    return (
+  return (
     <section>
       <p><Link to={`/services/${slug}`}>← {service.name}</Link></p>
       {schema.requires?.reuseDocuments?.length > 0 && (
@@ -113,7 +106,7 @@ export default function Apply() {
           included automatically. You don’t need to upload them again.
         </div>
       )}
-      <DynamicForm key={service.slug} schema={schema} baseFee={service.fee} onSubmit={handleSubmit} />
+      <DynamicForm key={service.slug} schema={schema} baseFee={service.fee} onSubmit={handleSubmit} fileHandlers={fileHandlers} />
     </section>
   );
 }
