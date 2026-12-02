@@ -65,12 +65,13 @@ export function isOverdue(row) {
 export const STAFF_STATUSES = Object.keys(STATUS_LABELS).filter((s) => s !== "DRAFT");
 
 // The case lists in the sidebar. `match` decides which cases belong in each list.
-// adminOnly views are hidden from case officers. Case officers only ever receive cases assigned
-// to them (the backend filters), so for them every list is "their" cases.
+// Every staff member sees every case. "My cases" is what YOU can act on: for a case officer, the
+// cases an administrator assigned to them (canAct comes from the backend). adminOnly views are
+// hidden from case officers.
 export const CASE_VIEWS = [
   { id: "unassigned", label: "Unassigned", adminOnly: true, empty: "Every open case has a case officer.",
     match: (r) => OPEN_STATUSES.includes(r.status) && !r.assignedOfficer },
-  { id: "mine", label: "My cases", empty: "Nothing is waiting for you right now.", match: (r) => r.canAct },
+  { id: "mine", label: "My cases", empty: "Nothing assigned to you is waiting right now.", match: (r) => r.canAct },
   { id: "open", label: "All open cases", empty: "No cases are open.", match: (r) => OPEN_STATUSES.includes(r.status) },
   { id: "returned", label: "Returned to applicant", empty: "No cases are waiting on applicants.", match: (r) => r.status === "REVERTED" },
   { id: "payment", label: "Payment stage", empty: "No cases are at the payment stage.", match: (r) => PAYMENT_STATUSES.includes(r.status) },

@@ -268,7 +268,11 @@ export default function ApplicationReview() {
 
           {!app.canAct && OPEN_STATUSES.includes(app.status) && app.step && (
             <div className="notice">
-              This is waiting for {app.step.roleRequired === "ADMIN" ? "an admin" : "an officer"} at “{app.step.name}”.
+              {user.role !== "ADMIN" && !app.assignedOfficer
+                ? "This case isn’t assigned yet. An administrator will assign it to a case officer. You can read it, but not act on it."
+                : user.role !== "ADMIN" && app.assignedOfficer?.id !== user.id
+                  ? `This case is assigned to ${app.assignedOfficer.name}. You can read it, but only they can act on it.`
+                  : `This is waiting for ${app.step.roleRequired === "ADMIN" ? "an admin" : "an officer"} at “${app.step.name}”.`}
             </div>
           )}
 

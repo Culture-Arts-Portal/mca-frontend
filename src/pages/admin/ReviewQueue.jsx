@@ -40,7 +40,7 @@ export default function ReviewQueue() {
         <div>
           <h1>{view.label}</h1>
           <p className="muted">
-            {!isAdmin && "Only cases an administrator assigned to you. "}
+            {!isAdmin && viewId !== "mine" && "You can open every case, but only act on the ones in My cases. "}
             {["mine", "open", "unassigned"].includes(viewId) ? "Oldest first, so people are served in the order they applied." : "Most recently updated first."}
           </p>
         </div>
@@ -105,7 +105,7 @@ export default function ReviewQueue() {
                 <th scope="col">Service</th>
                 <th scope="col">Applicant</th>
                 <th scope="col">Stage</th>
-                {isAdmin && <th scope="col">Case officer</th>}
+                <th scope="col">Case officer</th>
                 <th scope="col">Status</th>
                 <th scope="col">Submitted</th>
               </tr>
@@ -120,9 +120,7 @@ export default function ReviewQueue() {
                     {row.step ? `${row.step.order} of ${row.step.total}: ${row.step.name}` : "—"}
                     {row.canAct && <span className="you-tag">Your turn</span>}
                   </td>
-                  {isAdmin && (
-                    <td>{row.assignedOfficer?.name ?? <span className="unassigned-tag">Unassigned</span>}</td>
-                  )}
+                  <td>{row.assignedOfficer?.name ?? <span className="unassigned-tag">Unassigned</span>}</td>
                   <td><StatusBadge status={row.status} /></td>
                   <td>
                     {formatDate(row.createdAt)}
