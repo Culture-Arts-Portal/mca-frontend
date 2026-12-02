@@ -202,3 +202,6 @@ button.btn { font: inherit; font-weight: 600; cursor: pointer; }
 .timeline__what { font-weight: 600; }
 .timeline__when { font-size: 0.9rem; color: var(--muted); }
 .timeline__comment { margin: 0.25rem 0 0; }
+/* File uploads (Week 7) */
+.upload:has(input:disabled) { opacity: 0.6; cursor: wait; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
