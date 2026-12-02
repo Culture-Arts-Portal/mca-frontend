@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getServices } from "../../api/services";
 import StatusBadge from "../../components/backoffice/StatusBadge";
 import useCases from "../../components/backoffice/useCases";
@@ -10,6 +10,7 @@ import { formatDate, isOverdue, viewsFor, waitingFor } from "../../components/ba
 // All cases load once (useCases); the tabs, counts and search just filter them in the browser.
 export default function ReviewQueue() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const isAdmin = user.role === "ADMIN";
   const views = viewsFor(user.role);   // administrators also get "Unassigned"
   const [params, setParams] = useSearchParams();
@@ -112,7 +113,14 @@ export default function ReviewQueue() {
             </thead>
             <tbody>
               {shown.map((row) => (
-                <tr key={row.id} className={isOverdue(row) ? "row--overdue" : undefined}>
+                <tr
+                  key={row.id}
+                  className={`row--link ${isOverdue(row) ? "row--overdue" : ""}`}
+                  title="Double-click to open this case"
+                  tabIndex={0}
+                  onDoubleClick={() => navigate(`/staff/applications/${row.referenceNo}`)}
+                  onKeyDown={(e) => { if (e.key === "Enter") navigate(`/staff/applications/${row.referenceNo}`); }}
+                >
                   <td><Link to={`/staff/applications/${row.referenceNo}`} className="ref">{row.referenceNo}</Link></td>
                   <td>{row.service.name}</td>
                   <td>{row.applicant.name}</td>

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import StatusBadge from "../../components/backoffice/StatusBadge";
 import useCases from "../../components/backoffice/useCases";
@@ -7,6 +7,7 @@ import { FINISHED_STATUSES, OPEN_STATUSES, PAYMENT_STATUSES, ROLE_LABELS, SLA_DA
 // /staff: the first page after signing in. "What is waiting for me, and what is late?"
 export default function StaffHome() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const { rows, loading, error, reload } = useCases();
   const isAdmin = user.role === "ADMIN";
 
@@ -137,7 +138,14 @@ export default function StaffHome() {
               </thead>
               <tbody>
                 {open.slice(0, 8).map((r) => (
-                  <tr key={r.id}>
+                  <tr
+                    key={r.id}
+                    className="row--link"
+                    title="Double-click to open this case"
+                    tabIndex={0}
+                    onDoubleClick={() => navigate(`/staff/applications/${r.referenceNo}`)}
+                    onKeyDown={(e) => { if (e.key === "Enter") navigate(`/staff/applications/${r.referenceNo}`); }}
+                  >
                     <td><Link to={`/staff/applications/${r.referenceNo}`} className="ref">{r.referenceNo}</Link></td>
                     <td>{r.service.name}</td>
                     <td>{r.applicant.name}</td>

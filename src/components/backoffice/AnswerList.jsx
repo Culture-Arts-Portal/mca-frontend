@@ -44,12 +44,15 @@ function Answer({ field, value }) {
   }
 }
 
-export default function AnswerList({ schema, formData }) {
+// stepId: show only that part of the form (the case page shows one part per page).
+export default function AnswerList({ schema, formData, stepId }) {
   const answers = formData ?? {};
-  const steps = schema?.steps ?? [];
-  const known = new Set(steps.flatMap((s) => s.fields.map((f) => f.name)));
+  const allSteps = schema?.steps ?? [];
+  const steps = stepId ? allSteps.filter((s) => s.id === stepId) : allSteps;
+  const known = new Set(allSteps.flatMap((s) => s.fields.map((f) => f.name)));
   // Answers the current form doesn't know about (e.g. the form changed after this application).
-  const extra = Object.keys(answers).filter((name) => !known.has(name));
+  // Shown only when the whole form is shown, not on a single-part page.
+  const extra = stepId ? [] : Object.keys(answers).filter((name) => !known.has(name));
 
   return (
     <div className="answers">
@@ -58,7 +61,7 @@ export default function AnswerList({ schema, formData }) {
         if (fields.length === 0) return null;
         return (
           <section key={step.id} className="answers__step">
-            <h3>{step.title}</h3>
+            {!stepId && <h3>{step.title}</h3>}
             <dl>
               {fields.map((field) => (
                 <div key={field.name} className="answers__row">

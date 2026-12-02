@@ -82,3 +82,10 @@ export async function updateStaff(id, changes) {
   const res = await client.patch(`/admin/staff/${id}`, changes);
   return res.data;
 }
+
+// The file itself (not JSON), so the case page can show it on screen. Returns a Blob.
+// Only the owner, the assigned case officer and administrators may open it (A5).
+export async function getDocumentFile(id) {
+  const res = await client.get(`/documents/${id}`, { responseType: "blob" });
+  return res; // client.js returns the response body, which is the Blob here
+}
