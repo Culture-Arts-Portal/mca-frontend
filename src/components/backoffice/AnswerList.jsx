@@ -1,4 +1,5 @@
 import { isVisible } from "../form/schemaUtils";
+import { hiddenFromStaff, staffLabel } from "./labels";
 
 // Shows a citizen's answers (applications.form_data) the way an officer wants to read them:
 // grouped by the form's steps, with labels instead of field names and option labels instead of values.
@@ -26,7 +27,7 @@ function Answer({ field, value }) {
       return (
         <table className="mini-table">
           <thead>
-            <tr>{field.fields.map((sub) => <th key={sub.name} scope="col">{sub.label}</th>)}</tr>
+            <tr>{field.fields.map((sub) => <th key={sub.name} scope="col">{staffLabel(sub)}</th>)}</tr>
           </thead>
           <tbody>
             {value.map((row, i) => (
@@ -44,25 +45,30 @@ function Answer({ field, value }) {
   }
 }
 
-export default function AnswerList({ schema, formData }) {
+// stepId: show only that part of the form (the case page shows one part per page).
+// hideFiles: leave out file questions (the case page shows the files themselves on its Documents page).
+export default function AnswerList({ schema, formData, stepId, hideFiles = false }) {
   const answers = formData ?? {};
-  const steps = schema?.steps ?? [];
-  const known = new Set(steps.flatMap((s) => s.fields.map((f) => f.name)));
+  const allSteps = schema?.steps ?? [];
+  const steps = stepId ? allSteps.filter((s) => s.id === stepId) : allSteps;
+  const known = new Set(allSteps.flatMap((s) => s.fields.map((f) => f.name)));
   // Answers the current form doesn't know about (e.g. the form changed after this application).
-  const extra = Object.keys(answers).filter((name) => !known.has(name));
+  // Shown only when the whole form is shown, not on a single-part page.
+  const extra = stepId ? [] : Object.keys(answers).filter((name) => !known.has(name));
 
   return (
     <div className="answers">
       {steps.map((step) => {
-        const fields = step.fields.filter((field) => isVisible(field, answers));
+        const fields = step.fields.filter((field) =>
+          isVisible(field, answers) && !(hideFiles && (field.type === "file" || hiddenFromStaff(field, schema))));
         if (fields.length === 0) return null;
         return (
           <section key={step.id} className="answers__step">
-            <h3>{step.title}</h3>
+            {!stepId && <h3>{step.title}</h3>}
             <dl>
               {fields.map((field) => (
                 <div key={field.name} className="answers__row">
-                  <dt>{field.label}</dt>
+                  <dt>{staffLabel(field)}</dt>
                   <dd><Answer field={field} value={answers[field.name]} /></dd>
                 </div>
               ))}
