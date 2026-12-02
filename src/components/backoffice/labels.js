@@ -79,3 +79,16 @@ export const CASE_VIEWS = [
 ];
 
 export const viewsFor = (role) => CASE_VIEWS.filter((v) => !v.adminOnly || role === "ADMIN");
+
+// ---------- Staff wording for form titles ----------
+// Forms are written for the applicant ("About you", "Your art"). On the staff side those read as if
+// they were about the officer, so the back office rewords them. The citizen's form is not changed.
+// A service can also give a step its own "staffTitle" in form_schema; that wins.
+export function staffTitle(step) {
+  if (step.staffTitle) return step.staffTitle;
+  const title = String(step.title ?? "").trim();
+  if (/^about you$/i.test(title)) return "About the applicant";
+  const your = title.match(/^your\s+(.+)$/i);
+  if (your) return your[1].charAt(0).toUpperCase() + your[1].slice(1);
+  return title.replace(/\byour\b/gi, "the applicant's").replace(/\byou\b/gi, "the applicant");
+}

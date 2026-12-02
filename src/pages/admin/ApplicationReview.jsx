@@ -3,9 +3,10 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { assignCase, decideApplication, getApplication, getDocumentFile, getStaff } from "../../api/backOffice";
 import { useAuth } from "../../context/AuthContext";
 import AnswerList from "../../components/backoffice/AnswerList";
+import { isVisible } from "../../components/form/schemaUtils";
 import StatusBadge from "../../components/backoffice/StatusBadge";
 import {
-  FINISHED_STATUSES, HISTORY_LABELS, OPEN_STATUSES, PAYMENT_STATUSES, STATUS_LABELS, formatDateTime, kwacha,
+  FINISHED_STATUSES, HISTORY_LABELS, OPEN_STATUSES, PAYMENT_STATUSES, STATUS_LABELS, formatDateTime, kwacha, staffTitle,
 } from "../../components/backoffice/labels";
 
 // /staff/applications/:referenceNo: one case, shown as a series of pages.
@@ -43,9 +44,17 @@ function pagesFor(app, isAdmin) {
   if (isAdmin && OPEN_STATUSES.includes(app.status)) {
     pages.push({ id: "assign", label: app.assignedOfficer ? "Reassign" : "Assign" });
   }
-  pages.push({ id: "applicant", label: "Applicant" });
+  pages.push({ id: "applicant", label: "Applicant & case" });
   for (const step of app.service.formSchema?.steps ?? []) {
-    pages.push({ id: `form-${step.id}`, label: step.title, stepId: step.id });
+    // Files are shown on the Documents page, so a page only lists this part's other answers,
+    // and only the ones this applicant was asked (showIf). Nothing left? No page.
+    const answers = step.fields.filter((f) => f.type !== "file" && isVisible(f, app.formData ?? {}));
+    if (answers.length === 0) continue;
+    // A part called "Documents" that also asks something else is named after that, e.g. "Group members".
+    const label = /^documents?$/i.test(step.title.trim())
+      ? (answers.length === 1 ? answers[0].label : "More details")
+      : staffTitle(step);
+    pages.push({ id: `form-${step.id}`, label, stepId: step.id });
   }
   pages.push({ id: "documents", label: "Documents" });
   pages.push({ id: "decision", label: app.canAct ? "Decision" : "Status" });
@@ -121,7 +130,7 @@ function AssignPage({ app, onAssigned }) {
 function ApplicantPage({ app }) {
   return (
     <div className="panel">
-      <h2>Applicant</h2>
+      <h2>Applicant &amp; case</h2>
       <dl className="facts facts--plain">
         <div><dt>Name</dt><dd>{app.applicant.name}</dd></div>
         <div><dt>Email</dt><dd>{app.applicant.email}</dd></div>
@@ -135,7 +144,7 @@ function ApplicantPage({ app }) {
 }
 
 // One document, fetched with the login token and shown on the page: pictures as pictures, PDFs in a viewer.
-function DocumentViewer({ doc }) {
+function DocumentViewer({ doc, question }) {
   const [state, setState] = useState({ url: null, error: "" });
 
   useEffect(() => {
@@ -160,8 +169,9 @@ function DocumentViewer({ doc }) {
   return (
     <figure className="doc">
       <figcaption className="doc__head">
+        {question && <span className="doc__question">{question}</span>}
         <strong>{doc.originalName ?? `Document ${doc.id}`}</strong>
-        <span className="field-hint">{[doc.fieldName, sizeKb].filter(Boolean).join(" · ")}</span>
+        <span className="field-hint">{sizeKb}</span>
         {state.url && <a href={state.url} download={doc.originalName ?? `document-${doc.id}`} className="link-btn">Download</a>}
       </figcaption>
       {state.error && <p className="field-error">{state.error}</p>}
@@ -174,6 +184,10 @@ function DocumentViewer({ doc }) {
 }
 
 function DocumentsPage({ app }) {
+  // fieldName -> the question the applicant answered with this file, e.g. "Copy of NRC"
+  const fileQuestions = Object.fromEntries(
+    (app.service.formSchema?.steps ?? []).flatMap((s) => s.fields).filter((f) => f.type === "file").map((f) => [f.name, f.label])
+  );
   if (app.documents.length === 0) {
     return (
       <div className="panel">
@@ -186,7 +200,7 @@ function DocumentsPage({ app }) {
     <div className="panel">
       <h2>Documents ({app.documents.length})</h2>
       <div className="docs">
-        {app.documents.map((doc) => <DocumentViewer key={doc.id} doc={doc} />)}
+        {app.documents.map((doc) => <DocumentViewer key={doc.id} doc={doc} question={fileQuestions[doc.fieldName] ?? doc.fieldName} />)}
       </div>
     </div>
   );
@@ -435,7 +449,7 @@ export default function ApplicationReview() {
         {page.stepId && (
           <div className="panel">
             <h2>{page.label}</h2>
-            <AnswerList schema={app.service.formSchema} formData={app.formData} stepId={page.stepId} />
+            <AnswerList schema={app.service.formSchema} formData={app.formData} stepId={page.stepId} hideFiles />
           </div>
         )}
         {page.id === "documents" && <DocumentsPage app={app} />}

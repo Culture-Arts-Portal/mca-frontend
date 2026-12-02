@@ -45,7 +45,8 @@ function Answer({ field, value }) {
 }
 
 // stepId: show only that part of the form (the case page shows one part per page).
-export default function AnswerList({ schema, formData, stepId }) {
+// hideFiles: leave out file questions (the case page shows the files themselves on its Documents page).
+export default function AnswerList({ schema, formData, stepId, hideFiles = false }) {
   const answers = formData ?? {};
   const allSteps = schema?.steps ?? [];
   const steps = stepId ? allSteps.filter((s) => s.id === stepId) : allSteps;
@@ -57,7 +58,7 @@ export default function AnswerList({ schema, formData, stepId }) {
   return (
     <div className="answers">
       {steps.map((step) => {
-        const fields = step.fields.filter((field) => isVisible(field, answers));
+        const fields = step.fields.filter((field) => isVisible(field, answers) && !(hideFiles && field.type === "file"));
         if (fields.length === 0) return null;
         return (
           <section key={step.id} className="answers__step">
