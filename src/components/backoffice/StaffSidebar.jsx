@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { CASE_VIEWS } from "./labels";
+import { viewsFor } from "./labels";
 
 // The left column of the staff portal. Case officers see Case management;
 // administrators also see Administration.
@@ -19,7 +19,7 @@ export default function StaffSidebar() {
       <div className="sidebar__group">
         <p className="sidebar__heading">Case management</p>
         <NavLink to="/staff" end className="side-link">Home</NavLink>
-        {CASE_VIEWS.map((view) => (
+        {viewsFor(user?.role).map((view) => (
           <NavLink key={view.id} to={`/staff/cases?view=${view.id}`} className={() => viewLinkClass(view.id)}>
             {view.label}
           </NavLink>

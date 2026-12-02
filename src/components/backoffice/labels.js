@@ -1,22 +1,35 @@
 // Words shown to staff for the codes the backend uses. Change wording here, not in pages.
 
+// The 10 statuses from D8 (mca-infra-docs/docs/decisions/2026-11-27-db-design.md), in staff words.
 export const STATUS_LABELS = {
   DRAFT: "Draft",
   SUBMITTED: "New",
   UNDER_REVIEW: "In review",
-  RETURNED: "Returned to applicant",
-  APPROVED: "Approved",
+  REVERTED: "Returned to applicant",
+  APPROVED_FOR_PAYMENT: "Approved for payment",
+  PENDING_PAYMENT: "Awaiting payment",
+  PAYMENT_PAID: "Paid",
+  APPROVED_FOR_ISSUANCE: "Approved for issuance",
+  PERMIT_ISSUED: "Issued",
   REJECTED: "Rejected",
-  ISSUED: "Issued",
 };
 
 export const HISTORY_LABELS = {
   SUBMITTED: "Submitted by applicant",
+  ASSIGNED: "Assigned to a case officer",
+  REASSIGNED: "Reassigned",
+  UNASSIGNED: "Back to unassigned",
   STEP_APPROVED: "Step approved",
-  APPROVED: "Approved",
+  APPROVED_FOR_PAYMENT: "Approved for payment",
+  APPROVED_FOR_ISSUANCE: "Approved for issuance",
+  PERMIT_ISSUED: "Permit issued",
   REJECTED: "Rejected",
-  RETURNED: "Returned for changes",
+  REVERTED: "Returned for changes",
 };
+
+// Where a case is after every review step is done.
+export const PAYMENT_STATUSES = ["APPROVED_FOR_PAYMENT", "PENDING_PAYMENT", "PAYMENT_PAID"];
+export const FINISHED_STATUSES = ["APPROVED_FOR_ISSUANCE", "PERMIT_ISSUED", "REJECTED"];
 
 export const OPEN_STATUSES = ["SUBMITTED", "UNDER_REVIEW"];
 
@@ -49,12 +62,19 @@ export function isOverdue(row) {
 }
 
 // Every status a staff member might look at (drafts are the applicant's own business).
-export const STAFF_STATUSES = ["SUBMITTED", "UNDER_REVIEW", "RETURNED", "APPROVED", "REJECTED", "ISSUED"];
+export const STAFF_STATUSES = Object.keys(STATUS_LABELS).filter((s) => s !== "DRAFT");
 
 // The case lists in the sidebar. `match` decides which cases belong in each list.
+// adminOnly views are hidden from case officers. Case officers only ever receive cases assigned
+// to them (the backend filters), so for them every list is "their" cases.
 export const CASE_VIEWS = [
-  { id: "mine", label: "My cases", empty: "Nothing is waiting for your role right now.", match: (r) => r.canAct },
+  { id: "unassigned", label: "Unassigned", adminOnly: true, empty: "Every open case has a case officer.",
+    match: (r) => OPEN_STATUSES.includes(r.status) && !r.assignedOfficer },
+  { id: "mine", label: "My cases", empty: "Nothing is waiting for you right now.", match: (r) => r.canAct },
   { id: "open", label: "All open cases", empty: "No cases are open.", match: (r) => OPEN_STATUSES.includes(r.status) },
-  { id: "returned", label: "Returned to applicant", empty: "No cases are waiting on applicants.", match: (r) => r.status === "RETURNED" },
-  { id: "done", label: "Completed cases", empty: "No cases have been completed yet.", match: (r) => ["APPROVED", "REJECTED", "ISSUED"].includes(r.status) },
+  { id: "returned", label: "Returned to applicant", empty: "No cases are waiting on applicants.", match: (r) => r.status === "REVERTED" },
+  { id: "payment", label: "Payment stage", empty: "No cases are at the payment stage.", match: (r) => PAYMENT_STATUSES.includes(r.status) },
+  { id: "done", label: "Completed cases", empty: "No cases have been completed yet.", match: (r) => FINISHED_STATUSES.includes(r.status) },
 ];
+
+export const viewsFor = (role) => CASE_VIEWS.filter((v) => !v.adminOnly || role === "ADMIN");

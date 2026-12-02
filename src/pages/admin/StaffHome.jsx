@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import StatusBadge from "../../components/backoffice/StatusBadge";
 import useCases from "../../components/backoffice/useCases";
-import { OPEN_STATUSES, ROLE_LABELS, SLA_DAYS, formatDate, isOverdue, waitingFor } from "../../components/backoffice/labels";
+import { FINISHED_STATUSES, OPEN_STATUSES, PAYMENT_STATUSES, ROLE_LABELS, SLA_DAYS, formatDate, isOverdue, waitingFor } from "../../components/backoffice/labels";
 
 // /staff: the first page after signing in. "What is waiting for me, and what is late?"
 export default function StaffHome() {
@@ -14,16 +14,20 @@ export default function StaffHome() {
   const mine = rows.filter((r) => r.canAct);
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   const closedThisMonth = rows.filter(
-    (r) => ["APPROVED", "REJECTED", "ISSUED"].includes(r.status) && new Date(r.updatedAt) >= monthStart
+    (r) => FINISHED_STATUSES.includes(r.status) && new Date(r.updatedAt) >= monthStart
   );
 
+  const unassigned = open.filter((r) => !r.assignedOfficer);
+
   const tiles = [
+    ...(isAdmin ? [{ label: "Unassigned", value: unassigned.length, to: "/staff/cases?view=unassigned", icon: "⇢", warn: true }] : []),
     { label: "My open cases", value: mine.length, to: "/staff/cases?view=mine", icon: "◎" },
     { label: "Overdue (mine)", value: mine.filter(isOverdue).length, to: "/staff/cases?view=mine", icon: "⚠", warn: true },
     { label: "Overdue (all)", value: open.filter(isOverdue).length, to: "/staff/cases?view=open", icon: "⚠", warn: true },
     { label: "New, not started", value: rows.filter((r) => r.status === "SUBMITTED").length, to: "/staff/cases?view=open", icon: "✚" },
     { label: "In review", value: rows.filter((r) => r.status === "UNDER_REVIEW").length, to: "/staff/cases?view=open", icon: "↻" },
-    { label: "Returned to applicant", value: rows.filter((r) => r.status === "RETURNED").length, to: "/staff/cases?view=returned", icon: "↩" },
+    { label: "Returned to applicant", value: rows.filter((r) => r.status === "REVERTED").length, to: "/staff/cases?view=returned", icon: "↩" },
+    { label: "Payment stage", value: rows.filter((r) => PAYMENT_STATUSES.includes(r.status)).length, to: "/staff/cases?view=payment", icon: "K" },
     { label: "Closed this month", value: closedThisMonth.length, to: "/staff/cases?view=done", icon: "✓" },
   ];
 
@@ -69,9 +73,15 @@ export default function StaffHome() {
       <div className="home-grid">
         <div className="panel">
           <h2>Needs my attention</h2>
+          {isAdmin && unassigned.length > 0 && (
+            <p className="attention-note">
+              <strong>{unassigned.length} case{unassigned.length === 1 ? "" : "s"}</strong> waiting for a case officer.{" "}
+              <Link to="/staff/cases?view=unassigned">Assign them</Link>
+            </p>
+          )}
           {mine.length === 0 ? (
             <p className="muted">
-              Nothing assigned to your role is waiting.{" "}
+              {isAdmin ? "Nothing at an admin step is waiting." : "No cases are assigned to you right now."}{" "}
               {open.length > 0 && <><Link to="/staff/cases?view=open">See all open cases</Link>.</>}
             </p>
           ) : (

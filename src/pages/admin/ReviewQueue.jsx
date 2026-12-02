@@ -1,16 +1,20 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import { Link, useSearchParams } from "react-router-dom";
 import { getServices } from "../../api/services";
 import StatusBadge from "../../components/backoffice/StatusBadge";
 import useCases from "../../components/backoffice/useCases";
-import { CASE_VIEWS, formatDate, isOverdue, waitingFor } from "../../components/backoffice/labels";
+import { formatDate, isOverdue, viewsFor, waitingFor } from "../../components/backoffice/labels";
 
 // /staff/cases?view=mine|open|returned|done: the case lists from the sidebar.
 // All cases load once (useCases); the tabs, counts and search just filter them in the browser.
 export default function ReviewQueue() {
+  const { user } = useAuth();
+  const isAdmin = user.role === "ADMIN";
+  const views = viewsFor(user.role);   // administrators also get "Unassigned"
   const [params, setParams] = useSearchParams();
-  const viewId = CASE_VIEWS.some((v) => v.id === params.get("view")) ? params.get("view") : "mine";
-  const view = CASE_VIEWS.find((v) => v.id === viewId);
+  const viewId = views.some((v) => v.id === params.get("view")) ? params.get("view") : "mine";
+  const view = views.find((v) => v.id === viewId);
 
   const [service, setService] = useState("");
   const [search, setSearch] = useState("");
@@ -28,7 +32,7 @@ export default function ReviewQueue() {
 
   const shown = rows.filter(view.match).filter(matchesSearch);
   // Open work: oldest first (fair queue). Finished work: most recently changed first.
-  if (viewId === "done" || viewId === "returned") shown.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+  if (["done", "returned", "payment"].includes(viewId)) shown.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
 
   return (
     <section className="staff-page">
@@ -36,7 +40,8 @@ export default function ReviewQueue() {
         <div>
           <h1>{view.label}</h1>
           <p className="muted">
-            {viewId === "mine" || viewId === "open" ? "Oldest first, so people are served in the order they applied." : "Most recently updated first."}
+            {!isAdmin && "Only cases an administrator assigned to you. "}
+            {["mine", "open", "unassigned"].includes(viewId) ? "Oldest first, so people are served in the order they applied." : "Most recently updated first."}
           </p>
         </div>
         <button type="button" className="btn btn--small btn--ghost" onClick={reload} disabled={loading}>
@@ -45,7 +50,7 @@ export default function ReviewQueue() {
       </header>
 
       <div className="tabs" role="tablist" aria-label="Case lists">
-        {CASE_VIEWS.map((v) => (
+        {views.map((v) => (
           <button
             key={v.id}
             type="button"
@@ -100,6 +105,7 @@ export default function ReviewQueue() {
                 <th scope="col">Service</th>
                 <th scope="col">Applicant</th>
                 <th scope="col">Stage</th>
+                {isAdmin && <th scope="col">Case officer</th>}
                 <th scope="col">Status</th>
                 <th scope="col">Submitted</th>
               </tr>
@@ -114,6 +120,9 @@ export default function ReviewQueue() {
                     {row.step ? `${row.step.order} of ${row.step.total}: ${row.step.name}` : "—"}
                     {row.canAct && <span className="you-tag">Your turn</span>}
                   </td>
+                  {isAdmin && (
+                    <td>{row.assignedOfficer?.name ?? <span className="unassigned-tag">Unassigned</span>}</td>
+                  )}
                   <td><StatusBadge status={row.status} /></td>
                   <td>
                     {formatDate(row.createdAt)}

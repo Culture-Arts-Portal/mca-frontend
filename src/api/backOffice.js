@@ -66,6 +66,19 @@ export async function createStaff(staff) {
 }
 
 export async function changeStaffRole(id, role) {
-  const res = await client.patch(`/admin/staff/${id}`, { role });
+  return updateStaff(id, { role });
+}
+
+// ---------- Admin: case assignment and staff access (D6 changed 2 Dec) ----------
+
+// Give a case to a case officer (or move it to another one). Returns the updated application.
+export async function assignCase(applicationId, officerId) {
+  const res = await client.patch(`/applications/${applicationId}/assign`, { officerId });
+  return res.data;
+}
+
+// changes = { role } and/or { suspended: true | false }
+export async function updateStaff(id, changes) {
+  const res = await client.patch(`/admin/staff/${id}`, changes);
   return res.data;
 }

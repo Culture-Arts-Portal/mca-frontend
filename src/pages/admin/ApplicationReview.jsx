@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { decideApplication, getApplication } from "../../api/backOffice";
+import { assignCase, decideApplication, getApplication, getStaff } from "../../api/backOffice";
+import { useAuth } from "../../context/AuthContext";
 import AnswerList from "../../components/backoffice/AnswerList";
 import StatusBadge from "../../components/backoffice/StatusBadge";
-import { HISTORY_LABELS, OPEN_STATUSES, STATUS_LABELS, formatDateTime, kwacha } from "../../components/backoffice/labels";
+import { FINISHED_STATUSES, HISTORY_LABELS, OPEN_STATUSES, PAYMENT_STATUSES, STATUS_LABELS, formatDateTime, kwacha } from "../../components/backoffice/labels";
 
 const ACTIONS = [
   { id: "APPROVE", label: "Approve", hint: "Moves it to the next approval step, or approves it if this is the last step." },
@@ -13,10 +14,75 @@ const ACTIONS = [
 
 // Where each approval step stands: done, current or still to come.
 function stepState(step, app) {
-  if (app.status === "APPROVED" || app.status === "ISSUED") return "done";
+  // Every review step is done once a case reaches payment or issuance.
+  if (PAYMENT_STATUSES.includes(app.status) || (FINISHED_STATUSES.includes(app.status) && app.status !== "REJECTED")) return "done";
   if (step.stepOrder < app.currentStep) return "done";
   if (step.stepOrder === app.currentStep && OPEN_STATUSES.includes(app.status)) return "current";
   return "todo";
+}
+
+// Administrators only: give the case to a case officer, or move it to another one (D6, changed 2 Dec).
+function AssignPanel({ app, onAssigned }) {
+  const [officers, setOfficers] = useState(null);
+  const [officerId, setOfficerId] = useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    getStaff()
+      .then((staff) => setOfficers(staff.filter((m) => m.role === "OFFICER" && !m.suspendedAt)))
+      .catch((err) => setError(err.message));
+  }, []);
+
+  const current = app.assignedOfficer;
+  const choices = (officers ?? []).filter((o) => o.id !== current?.id);
+
+  async function handleAssign(e) {
+    e.preventDefault();
+    if (!officerId) return setError("Choose a case officer.");
+    setSaving(true);
+    setError("");
+    try {
+      onAssigned(await assignCase(app.id, Number(officerId)));
+      setOfficerId("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form className={`panel assign ${current ? "" : "assign--needed"}`} onSubmit={handleAssign} noValidate>
+      <h2>{current ? "Case officer" : "Assign this case"}</h2>
+      {current
+        ? <p className="assign__current"><strong>{current.name}</strong> is working on this case.</p>
+        : <p className="muted">No case officer yet. Case officers only see cases assigned to them.</p>}
+
+      {officers && choices.length === 0 ? (
+        <p className="field-hint">
+          {officers.length === 0 ? "There are no active case officers. Add one under Staff accounts." : "No other active case officers."}
+        </p>
+      ) : (
+        <div className="input-row">
+          <select
+            className="input"
+            aria-label="Case officer"
+            value={officerId}
+            onChange={(e) => { setOfficerId(e.target.value); setError(""); }}
+            disabled={!officers}
+          >
+            <option value="">{officers ? "Choose a case officer…" : "Loading officers…"}</option>
+            {choices.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+          </select>
+          <button type="submit" className="btn btn--small" disabled={saving || !officers}>
+            {saving ? "Saving…" : current ? "Reassign" : "Assign"}
+          </button>
+        </div>
+      )}
+      {error && <p className="field-error" role="alert">{error}</p>}
+    </form>
+  );
 }
 
 function DecisionPanel({ app, onDecided }) {
@@ -89,6 +155,7 @@ function DecisionPanel({ app, onDecided }) {
 }
 
 export default function ApplicationReview() {
+  const { user } = useAuth();
   const { referenceNo } = useParams();
   const [result, setResult] = useState({ ref: null, app: null, error: null });
   const [flash, setFlash] = useState("");
@@ -185,6 +252,18 @@ export default function ApplicationReview() {
         </div>
 
         <aside className="review-side">
+          {user.role === "ADMIN" && OPEN_STATUSES.includes(app.status) && (
+            <AssignPanel
+              app={app}
+              onAssigned={(updated) => {
+                setResult({ ref: referenceNo, app: updated, error: null });
+                setFlash(`Assigned to ${updated.assignedOfficer?.name}. It’s now in their My cases.`);
+              }}
+            />
+          )}
+          {user.role !== "ADMIN" || !OPEN_STATUSES.includes(app.status) ? (
+            app.assignedOfficer && <p className="field-hint assign__line">Case officer: <strong>{app.assignedOfficer.name}</strong></p>
+          ) : null}
           {app.canAct && <DecisionPanel key={`${app.status}-${app.currentStep}`} app={app} onDecided={handleDecided} />}
 
           {!app.canAct && OPEN_STATUSES.includes(app.status) && app.step && (

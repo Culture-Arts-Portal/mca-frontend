@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { changeStaffRole, createStaff, getStaff } from "../../api/backOffice";
+import { changeStaffRole, createStaff, getStaff, updateStaff } from "../../api/backOffice";
 import { useAuth } from "../../context/AuthContext";
 import { ROLE_LABELS, formatDate } from "../../components/backoffice/labels";
 
@@ -161,12 +161,59 @@ function RoleCell({ member, isMe, onChanged }) {
   );
 }
 
+// Suspend or restore one person's access. Suspending asks for a second click first, on the page
+// (no pop-up), and says what happens to their open cases.
+function AccessCell({ member, isMe, onChanged, onMessage }) {
+  const [confirming, setConfirming] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const suspended = Boolean(member.suspendedAt);
+
+  if (isMe) return <span className="access access--active">Active</span>;
+
+  async function save(nextSuspended) {
+    setSaving(true);
+    setError("");
+    try {
+      const updated = await updateStaff(member.id, { suspended: nextSuspended });
+      onChanged(updated);
+      setConfirming(false);
+      onMessage(nextSuspended
+        ? `${member.name} is suspended and can’t sign in.${updated.unassignedCases ? ` ${updated.unassignedCases} open case${updated.unassignedCases === 1 ? " is" : "s are"} back in Unassigned.` : ""}`
+        : `${member.name} can sign in again.`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="access-cell">
+      <span className={`access ${suspended ? "access--suspended" : "access--active"}`}>{suspended ? "Suspended" : "Active"}</span>
+      {suspended ? (
+        <button type="button" className="link-btn" onClick={() => save(false)} disabled={saving}>{saving ? "Restoring…" : "Restore access"}</button>
+      ) : confirming ? (
+        <span className="confirm-inline">
+          <span>Suspend {member.name.split(" ")[0]}?{member.role === "OFFICER" ? " Their open cases go back to Unassigned." : ""}</span>
+          <button type="button" className="btn btn--small btn--danger" onClick={() => save(true)} disabled={saving}>{saving ? "Suspending…" : "Suspend"}</button>
+          <button type="button" className="link-btn" onClick={() => setConfirming(false)} disabled={saving}>Cancel</button>
+        </span>
+      ) : (
+        <button type="button" className="link-btn link-btn--danger" onClick={() => setConfirming(true)}>Suspend</button>
+      )}
+      {error && <p className="field-error">{error}</p>}
+    </div>
+  );
+}
+
 export default function StaffAccounts() {
   const { user } = useAuth();
   const [staff, setStaff] = useState(null);
   const [error, setError] = useState("");
   const [created, setCreated] = useState(null); // { member, password } shown once
   const [copied, setCopied] = useState(false);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     getStaff().then(setStaff).catch((err) => setError(err.message));
@@ -203,6 +250,12 @@ export default function StaffAccounts() {
         </div>
       </header>
 
+      {message && (
+        <div className="notice notice--success" role="status">
+          {message} <button type="button" className="link-btn" onClick={() => setMessage("")}>Dismiss</button>
+        </div>
+      )}
+
       {created && (
         <div className="notice notice--success credentials" role="status">
           <strong>{ROLE_LABELS[created.member.role]} account created for {created.member.name}.</strong>
@@ -221,7 +274,7 @@ export default function StaffAccounts() {
             <h2>Ministry staff</h2>
             {staff && (
               <span className="field-hint">
-                {staff.length} people · {admins} administrator{admins === 1 ? "" : "s"}, {staff.length - admins} case officer{staff.length - admins === 1 ? "" : "s"}
+                {staff.length} people · {staff.filter((m) => m.suspendedAt).length} suspended · {admins} administrator{admins === 1 ? "" : "s"}, {staff.length - admins} case officer{staff.length - admins === 1 ? "" : "s"}
               </span>
             )}
           </div>
@@ -238,12 +291,13 @@ export default function StaffAccounts() {
                     <th scope="col">Email</th>
                     <th scope="col">Phone</th>
                     <th scope="col">Role</th>
+                    <th scope="col">Access</th>
                     <th scope="col">Added</th>
                   </tr>
                 </thead>
                 <tbody>
                   {staff.map((m) => (
-                    <tr key={m.id}>
+                    <tr key={m.id} className={m.suspendedAt ? "row--suspended" : undefined}>
                       <td className="nowrap"><strong>{m.name}</strong></td>
                       <td className="wrap-anywhere">{m.email}</td>
                       <td className="nowrap">{m.phone ?? "—"}</td>
@@ -254,6 +308,14 @@ export default function StaffAccounts() {
                           onChanged={(updated) => setStaff((prev) => prev.map((x) => (x.id === updated.id ? updated : x)))}
                         />
                       </td>
+                      <td>
+                        <AccessCell
+                          member={m}
+                          isMe={m.id === user.id}
+                          onChanged={(updated) => setStaff((prev) => prev.map((x) => (x.id === updated.id ? updated : x)))}
+                          onMessage={setMessage}
+                        />
+                      </td>
                       <td className="nowrap">{formatDate(m.createdAt)}</td>
                     </tr>
                   ))}
@@ -261,7 +323,7 @@ export default function StaffAccounts() {
               </table>
             </div>
           )}
-          <p className="field-hint">A role change applies the next time that person signs in.</p>
+          <p className="field-hint">Role changes and suspensions apply straight away. A suspended person can’t sign in until an administrator restores their access.</p>
         </div>
 
         <AddStaffForm onCreated={handleCreated} />

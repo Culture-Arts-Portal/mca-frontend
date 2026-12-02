@@ -4,7 +4,7 @@ import { getStats } from "../../api/backOffice";
 import StatusBadge from "../../components/backoffice/StatusBadge";
 import { HISTORY_LABELS, STATUS_LABELS, formatDateTime, kwacha } from "../../components/backoffice/labels";
 
-const SHOWN_STATUSES = ["SUBMITTED", "UNDER_REVIEW", "RETURNED", "APPROVED", "REJECTED"];
+const SHOWN_STATUSES = ["SUBMITTED", "UNDER_REVIEW", "REVERTED", "APPROVED_FOR_PAYMENT", "PENDING_PAYMENT", "PAYMENT_PAID", "APPROVED_FOR_ISSUANCE", "PERMIT_ISSUED", "REJECTED"];
 
 export default function Dashboard() {
   const [stats, setStats] = useState(null);
@@ -40,6 +40,10 @@ export default function Dashboard() {
         <Link to="/staff/cases?view=open" className="tile tile--link">
           <span className="tile__label">Waiting for a decision</span>
           <span className="tile__value">{stats.open}</span>
+        </Link>
+        <Link to="/staff/cases?view=unassigned" className={`tile tile--link ${stats.unassigned > 0 ? "tile--warn" : ""}`}>
+          <span className="tile__label">Waiting for a case officer</span>
+          <span className="tile__value">{stats.unassigned ?? 0}</span>
         </Link>
         <div className={`tile ${stats.overdue > 0 ? "tile--warn" : ""}`}>
           <span className="tile__label">Waiting over {stats.slaDays} days</span>

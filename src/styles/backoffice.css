@@ -49,8 +49,9 @@
 .badge { display: inline-block; font-size: 0.82rem; font-weight: 700; padding: 0.15rem 0.6rem; border-radius: 999px; white-space: nowrap; border: 1px solid currentColor; background: color-mix(in srgb, currentColor 10%, transparent); }
 .badge--submitted { color: var(--info); }
 .badge--under_review { color: var(--copper); }
-.badge--returned { color: var(--warn); }
-.badge--approved, .badge--issued { color: var(--success); }
+.badge--returned, .badge--reverted { color: var(--warn); }
+.badge--approved_for_payment, .badge--pending_payment { color: var(--warn); }
+.badge--approved, .badge--issued, .badge--payment_paid, .badge--approved_for_issuance, .badge--permit_issued { color: var(--success); }
 .badge--rejected { color: var(--danger); }
 .badge--draft { color: var(--muted); }
 .legend { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 2rem; }
@@ -273,3 +274,22 @@
 .theme-toggle:hover { border-color: var(--green); }
 .theme-toggle span[aria-hidden] { font-size: 1.05rem; line-height: 1; }
 @media (max-width: 640px) { .theme-toggle__text { display: none; } }
+
+/* Case assignment (admin) */
+.assign { display: grid; gap: 0.6rem; }
+.assign h2 { margin: 0; }
+.assign p { margin: 0; }
+.assign--needed { border: 2px solid var(--warn); }
+.assign__line { margin: 0 0 0.75rem; }
+.unassigned-tag { display: inline-block; font-size: 0.8rem; font-weight: 700; color: var(--warn); border: 1px dashed currentColor; border-radius: 999px; padding: 0 0.5rem; white-space: nowrap; }
+.attention-note { margin: 0 0 0.75rem; padding: 0.6rem 0.8rem; border-radius: 8px; background: color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+
+/* Staff access: active / suspended */
+.access { display: inline-block; font-size: 0.8rem; font-weight: 700; border-radius: 999px; padding: 0 0.55rem; border: 1px solid currentColor; white-space: nowrap; }
+.access--active { color: var(--success); }
+.access--suspended { color: var(--danger); }
+.access-cell { display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; align-items: center; }
+.access-cell .link-btn { min-height: 32px; }
+.confirm-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; font-size: 0.9rem; }
+.table tbody tr.row--suspended td { color: var(--muted); }
+.access-cell .link-btn, .confirm-inline .link-btn { white-space: nowrap; }
