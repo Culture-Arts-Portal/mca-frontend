@@ -108,12 +108,9 @@ export function validateField(field, value, values, labels = {}) {
     if (rules.maxItems && value.length > rules.maxItems) return `Add no more than ${rules.maxItems}.`;
   }
 
-  if (field.type === "file") {
+    if (field.type === "file") {
+    // Each file was checked before uploading (checkFilesBeforeUpload); here we only count them.
     if (field.maxFiles && value.length > field.maxFiles) return `Add no more than ${field.maxFiles} file${field.maxFiles > 1 ? "s" : ""}.`;
-    for (const file of value) {
-      if (field.maxSizeMB && file.size > field.maxSizeMB * 1024 * 1024) return `“${file.name}” is bigger than ${field.maxSizeMB} MB.`;
-      if (field.accept && !typeAllowed(file.type, field.accept)) return `“${file.name}” isn’t an allowed file type.`;
-    }
   }
 
   return null;
@@ -154,8 +151,18 @@ export function displayAnswer(field, value) {
   if (field.type === "choice" || field.type === "select") {
     return field.options.find((o) => o.value === value)?.label ?? value;
   }
-  if (field.type === "file") return value.map((f) => f.name).join(", ");
+  if (field.type === "file") return value.map((f) => f.originalName ?? f.name).join(", ");
   if (field.type === "repeater") return `${value.length} added`;
   if (field.type === "checkbox") return value ? "Yes" : "No";
   return String(value);
+}// Check picked files BEFORE uploading, so nobody waits for an upload the server will refuse.
+// Returns an error message, or null if the files are fine.
+export function checkFilesBeforeUpload(field, files, alreadyAdded = 0) {
+  const max = field.maxFiles ?? 1;
+  if (alreadyAdded + files.length > max) return `You can add at most ${max} file${max > 1 ? "s" : ""} here.`;
+  for (const file of files) {
+    if (field.maxSizeMB && file.size > field.maxSizeMB * 1024 * 1024) return `“${file.name}” is bigger than ${field.maxSizeMB} MB.`;
+    if (field.accept && !typeAllowed(file.type, field.accept)) return `“${file.name}” isn’t an allowed file type.`;
+  }
+  return null;
 }

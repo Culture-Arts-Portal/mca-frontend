@@ -12,7 +12,7 @@ function feeFor(schema, values, baseFee) {
   return amount == null ? null : Number(amount);
 }
 
-export default function DynamicForm({ schema, baseFee = 0, onSubmit }) {
+export default function DynamicForm({ schema, baseFee = 0, onSubmit, fileHandlers }) {
   const steps = schema.steps ?? [];
   const labels = labelsOf(schema);
   const reviewIndex = steps.length; // the review screen comes after the last schema step
@@ -126,6 +126,7 @@ export default function DynamicForm({ schema, baseFee = 0, onSubmit }) {
               value={values[field.name]}
               onChange={(v) => handleChange(field.name, v)}
               errors={errors}
+                            fileHandlers={fileHandlers}
             />
           ))}
         </div>
