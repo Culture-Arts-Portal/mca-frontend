@@ -103,3 +103,18 @@ export function staffWording(text) {
 
 export const staffTitle = (step) => step.staffTitle || staffWording(step.title);
 export const staffLabel = (field) => field.staffLabel || staffWording(field.label);
+
+// ---------- Questions staff don't need ----------
+// Some questions only choose the citizen's upload boxes, e.g. "How will you upload your NRC?"
+// (one file -> one box, front and back -> two boxes). Every answer just picks an upload format, so
+// once the files are uploaded the answer means nothing to an officer, and the files are on the
+// Documents page. The back office hides a question when EVERY one of its answers only reveals file
+// uploads. A question like "Are any performers from outside Zambia?" stays: "No" is real information.
+// A field can also set "staffHidden": true in form_schema.
+export function hiddenFromStaff(field, schema) {
+  if (field.staffHidden) return true;
+  if (field.type === "file" || !Array.isArray(field.options) || field.options.length === 0) return false;
+  const dependents = (schema?.steps ?? []).flatMap((s) => s.fields).filter((f) => f.showIf?.field === field.name);
+  if (dependents.length === 0 || !dependents.every((f) => f.type === "file")) return false;
+  return field.options.every((o) => dependents.some((f) => f.showIf.equals === o.value));
+}

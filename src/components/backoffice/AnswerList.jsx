@@ -1,5 +1,5 @@
 import { isVisible } from "../form/schemaUtils";
-import { staffLabel } from "./labels";
+import { hiddenFromStaff, staffLabel } from "./labels";
 
 // Shows a citizen's answers (applications.form_data) the way an officer wants to read them:
 // grouped by the form's steps, with labels instead of field names and option labels instead of values.
@@ -59,7 +59,8 @@ export default function AnswerList({ schema, formData, stepId, hideFiles = false
   return (
     <div className="answers">
       {steps.map((step) => {
-        const fields = step.fields.filter((field) => isVisible(field, answers) && !(hideFiles && field.type === "file"));
+        const fields = step.fields.filter((field) =>
+          isVisible(field, answers) && !(hideFiles && (field.type === "file" || hiddenFromStaff(field, schema))));
         if (fields.length === 0) return null;
         return (
           <section key={step.id} className="answers__step">

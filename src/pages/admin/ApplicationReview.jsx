@@ -6,7 +6,7 @@ import AnswerList from "../../components/backoffice/AnswerList";
 import { isVisible } from "../../components/form/schemaUtils";
 import StatusBadge from "../../components/backoffice/StatusBadge";
 import {
-  FINISHED_STATUSES, HISTORY_LABELS, OPEN_STATUSES, PAYMENT_STATUSES, STATUS_LABELS, formatDateTime, kwacha, staffLabel, staffTitle,
+  FINISHED_STATUSES, HISTORY_LABELS, OPEN_STATUSES, PAYMENT_STATUSES, STATUS_LABELS, formatDateTime, hiddenFromStaff, kwacha, staffLabel, staffTitle,
 } from "../../components/backoffice/labels";
 
 // /staff/applications/:referenceNo: one case, shown as a series of pages.
@@ -48,7 +48,9 @@ function pagesFor(app, isAdmin) {
   for (const step of app.service.formSchema?.steps ?? []) {
     // Files are shown on the Documents page, so a page only lists this part's other answers,
     // and only the ones this applicant was asked (showIf). Nothing left? No page.
-    const answers = step.fields.filter((f) => f.type !== "file" && isVisible(f, app.formData ?? {}));
+    const schema = app.service.formSchema;
+    const answers = step.fields.filter((f) =>
+      f.type !== "file" && !hiddenFromStaff(f, schema) && isVisible(f, app.formData ?? {}));
     if (answers.length === 0) continue;
     // A part called "Documents" that also asks something else is named after that, e.g. "Group members".
     const label = /^documents?$/i.test(step.title.trim())
