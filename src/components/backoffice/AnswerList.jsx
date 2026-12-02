@@ -1,4 +1,5 @@
 import { isVisible } from "../form/schemaUtils";
+import { staffLabel } from "./labels";
 
 // Shows a citizen's answers (applications.form_data) the way an officer wants to read them:
 // grouped by the form's steps, with labels instead of field names and option labels instead of values.
@@ -26,7 +27,7 @@ function Answer({ field, value }) {
       return (
         <table className="mini-table">
           <thead>
-            <tr>{field.fields.map((sub) => <th key={sub.name} scope="col">{sub.label}</th>)}</tr>
+            <tr>{field.fields.map((sub) => <th key={sub.name} scope="col">{staffLabel(sub)}</th>)}</tr>
           </thead>
           <tbody>
             {value.map((row, i) => (
@@ -66,7 +67,7 @@ export default function AnswerList({ schema, formData, stepId, hideFiles = false
             <dl>
               {fields.map((field) => (
                 <div key={field.name} className="answers__row">
-                  <dt>{field.label}</dt>
+                  <dt>{staffLabel(field)}</dt>
                   <dd><Answer field={field} value={answers[field.name]} /></dd>
                 </div>
               ))}

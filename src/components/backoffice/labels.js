@@ -80,15 +80,26 @@ export const CASE_VIEWS = [
 
 export const viewsFor = (role) => CASE_VIEWS.filter((v) => !v.adminOnly || role === "ADMIN");
 
-// ---------- Staff wording for form titles ----------
-// Forms are written for the applicant ("About you", "Your art"). On the staff side those read as if
-// they were about the officer, so the back office rewords them. The citizen's form is not changed.
-// A service can also give a step its own "staffTitle" in form_schema; that wins.
-export function staffTitle(step) {
-  if (step.staffTitle) return step.staffTitle;
-  const title = String(step.title ?? "").trim();
-  if (/^about you$/i.test(title)) return "About the applicant";
-  const your = title.match(/^your\s+(.+)$/i);
+// ---------- Staff wording for form titles and questions ----------
+// Forms speak to the applicant ("About you", "Your art", "Will you sell tickets?"). For an officer
+// that reads as if it were about them, so the back office rewords it. The citizen's form is unchanged.
+// A form step can set "staffTitle", and a field "staffLabel", to choose their own staff wording.
+export function staffWording(text) {
+  let t = String(text ?? "").trim();
+  if (/^about you$/i.test(t)) return "About the applicant";
+  const your = t.match(/^your\s+(.+)$/i);              // "Your role" -> "Role"
   if (your) return your[1].charAt(0).toUpperCase() + your[1].slice(1);
-  return title.replace(/\byour\b/gi, "the applicant's").replace(/\byou\b/gi, "the applicant");
+  t = t
+    .replace(/\bHave you\b/g, "Has the applicant").replace(/\bhave you\b/g, "has the applicant")
+    .replace(/\bDo you\b/g, "Does the applicant").replace(/\bdo you\b/g, "does the applicant")
+    .replace(/\bAre you\b/g, "Is the applicant").replace(/\bare you\b/g, "is the applicant")
+    .replace(/\bWere you\b/g, "Was the applicant").replace(/\bwere you\b/g, "was the applicant")
+    .replace(/\byou(?:'|\u2019)re\b/gi, "the applicant is")
+    .replace(/\byou(?:'|\u2019)ve\b/gi, "the applicant has")
+    .replace(/\byour\b/gi, "the applicant\u2019s")
+    .replace(/\byou\b/gi, "the applicant");
+  return t.charAt(0).toUpperCase() + t.slice(1);
 }
+
+export const staffTitle = (step) => step.staffTitle || staffWording(step.title);
+export const staffLabel = (field) => field.staffLabel || staffWording(field.label);

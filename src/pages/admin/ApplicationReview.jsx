@@ -6,7 +6,7 @@ import AnswerList from "../../components/backoffice/AnswerList";
 import { isVisible } from "../../components/form/schemaUtils";
 import StatusBadge from "../../components/backoffice/StatusBadge";
 import {
-  FINISHED_STATUSES, HISTORY_LABELS, OPEN_STATUSES, PAYMENT_STATUSES, STATUS_LABELS, formatDateTime, kwacha, staffTitle,
+  FINISHED_STATUSES, HISTORY_LABELS, OPEN_STATUSES, PAYMENT_STATUSES, STATUS_LABELS, formatDateTime, kwacha, staffLabel, staffTitle,
 } from "../../components/backoffice/labels";
 
 // /staff/applications/:referenceNo: one case, shown as a series of pages.
@@ -52,7 +52,7 @@ function pagesFor(app, isAdmin) {
     if (answers.length === 0) continue;
     // A part called "Documents" that also asks something else is named after that, e.g. "Group members".
     const label = /^documents?$/i.test(step.title.trim())
-      ? (answers.length === 1 ? answers[0].label : "More details")
+      ? (answers.length === 1 ? staffLabel(answers[0]) : "More details")
       : staffTitle(step);
     pages.push({ id: `form-${step.id}`, label, stepId: step.id });
   }
@@ -186,7 +186,7 @@ function DocumentViewer({ doc, question }) {
 function DocumentsPage({ app }) {
   // fieldName -> the question the applicant answered with this file, e.g. "Copy of NRC"
   const fileQuestions = Object.fromEntries(
-    (app.service.formSchema?.steps ?? []).flatMap((s) => s.fields).filter((f) => f.type === "file").map((f) => [f.name, f.label])
+    (app.service.formSchema?.steps ?? []).flatMap((s) => s.fields).filter((f) => f.type === "file").map((f) => [f.name, staffLabel(f)])
   );
   if (app.documents.length === 0) {
     return (
