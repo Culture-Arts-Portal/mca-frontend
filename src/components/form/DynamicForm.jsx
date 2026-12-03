@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import FieldInput from "./FieldInput";
 import { displayAnswer, initialValues, labelsOf, validateStep, visibleFields, visibleValues } from "./schemaUtils";
 
-
 // The fee for this application. With feeRules, it depends on one of the answers.
 // Returns a number, or null if the amount isn't confirmed yet.
 function feeFor(schema, values, baseFee) {
@@ -12,7 +11,10 @@ function feeFor(schema, values, baseFee) {
   return amount == null ? null : Number(amount);
 }
 
-export default function DynamicForm({ schema, baseFee = 0, onSubmit, fileHandlers }) {
+// Names match when they're the same ignoring capitals and spaces (the backend's rule, API.md).
+const squash = (name) => name.toLowerCase().replace(/\s+/g, "");
+
+export default function DynamicForm({ schema, baseFee = 0, onSubmit, fileHandlers, accountName = "" }) {
   const steps = schema.steps ?? [];
   const labels = labelsOf(schema);
   const reviewIndex = steps.length; // the review screen comes after the last schema step
@@ -21,6 +23,7 @@ export default function DynamicForm({ schema, baseFee = 0, onSubmit, fileHandler
   const [stepIndex, setStepIndex] = useState(0);
   const [errors, setErrors] = useState({});
   const [declared, setDeclared] = useState(false);
+  const [typedName, setTypedName] = useState("");
   const [declarationError, setDeclarationError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -29,7 +32,6 @@ export default function DynamicForm({ schema, baseFee = 0, onSubmit, fileHandler
   const onReview = stepIndex === reviewIndex;
   const step = steps[stepIndex];
   const fee = feeFor(schema, values, baseFee);
-  const paying = fee === null || fee > 0;
   const feeText = fee === null ? "To be confirmed by the ministry" : fee > 0 ? `K${fee.toFixed(2)}` : null;
 
   function goTo(index) {
@@ -71,14 +73,21 @@ export default function DynamicForm({ schema, baseFee = 0, onSubmit, fileHandler
         return showProblems(found);
       }
     }
-    if (schema.declaration && !declared) {
-      setDeclarationError("Tick the box to confirm before submitting.");
-      return;
+    // The declaration is the applicant's signature (API.md, "Applicant's signature on the GS1").
+    let declaration;
+    if (schema.declaration) {
+      const name = typedName.trim().replace(/\s+/g, " ");
+      if (!declared) return setDeclarationError("Tick the box to confirm before submitting.");
+      if (!name) return setDeclarationError("Type your full name to sign.");
+      if (accountName && squash(name) !== squash(accountName)) {
+        return setDeclarationError(`Type your name as it is on your account: ${accountName}.`);
+      }
+      declaration = { typedName: name, agreed: true };
     }
     setSubmitting(true);
     setSubmitError("");
     try {
-      await onSubmit(visibleValues(schema, values)); // hidden answers are left out
+      await onSubmit(visibleValues(schema, values), declaration); // hidden answers are left out
     } catch (err) {
       setSubmitError(err.message);
     } finally {
@@ -93,7 +102,7 @@ export default function DynamicForm({ schema, baseFee = 0, onSubmit, fileHandler
     return message.includes(where) ? message : `${where}: ${message}`;
   });
 
-  const title = onReview ? (paying ? "Review and pay" : "Review and submit") : step.title;
+  const title = onReview ? "Review and submit" : step.title;
 
   return (
     <div className="dform">
@@ -126,7 +135,7 @@ export default function DynamicForm({ schema, baseFee = 0, onSubmit, fileHandler
               value={values[field.name]}
               onChange={(v) => handleChange(field.name, v)}
               errors={errors}
-                            fileHandlers={fileHandlers}
+              fileHandlers={fileHandlers}
             />
           ))}
         </div>
@@ -157,6 +166,9 @@ export default function DynamicForm({ schema, baseFee = 0, onSubmit, fileHandler
               <strong>{feeText}</strong>
             </div>
           )}
+          {feeText && (
+            <p className="field-hint">You’ll be asked to pay once an officer approves your application.</p>
+          )}
 
           {schema.declaration && (
             <div className="field">
@@ -171,7 +183,21 @@ export default function DynamicForm({ schema, baseFee = 0, onSubmit, fileHandler
                 />
                 <span>{schema.declaration}</span>
               </label>
-              {declarationError && <p className="field-error">{declarationError}</p>}
+              <label className="field-label" htmlFor="declaration-name">Type your full name to sign</label>
+              <input
+                className="input"
+                id="declaration-name"
+                autoComplete="name"
+                value={typedName}
+                placeholder={accountName || undefined}
+                onChange={(e) => {
+                  setTypedName(e.target.value);
+                  setDeclarationError("");
+                }}
+                aria-invalid={Boolean(declarationError)}
+                aria-describedby={declarationError ? "declaration-error" : undefined}
+              />
+              {declarationError && <p className="field-error" id="declaration-error">{declarationError}</p>}
             </div>
           )}
 
@@ -189,7 +215,7 @@ export default function DynamicForm({ schema, baseFee = 0, onSubmit, fileHandler
         )}
         {onReview ? (
           <button type="button" className="btn" onClick={handleSubmit} disabled={submitting}>
-            {submitting ? "Submitting…" : fee > 0 ? `Pay K${fee.toFixed(2)} and submit` : "Submit application"}
+            {submitting ? "Submitting…" : "Submit application"}
           </button>
         ) : (
           <button type="button" className="btn" onClick={handleContinue}>Continue</button>
