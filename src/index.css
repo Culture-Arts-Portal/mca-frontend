@@ -218,3 +218,88 @@ button.btn { font: inherit; font-weight: 600; cursor: pointer; }
 .verify-pay { display: grid; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .verify-pay p { margin: 0; }
 .verify-pay .btn { justify-self: start; }
+
+/* ---------- Polish: citizen pages (Week 8) ---------- */
+:root { --green-soft: color-mix(in srgb, var(--green) 10%, var(--surface)); --shadow: 0 1px 2px rgb(16 24 20 / 6%), 0 4px 16px rgb(16 24 20 / 6%); }
+@media (prefers-color-scheme: dark) { :root { --shadow: none; } }
+
+h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.2; margin: 0; }
+.btn { transition: filter 0.15s, background 0.15s; }
+.btn--ghost:hover { background: var(--green-soft); filter: none; }
+.btn--large { padding: 0.85rem 1.5rem; font-size: 1.05rem; min-height: 52px; }
+
+/* Home: hero */
+.home-hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; padding: 1rem 0 2.5rem; }
+.home-hero__kicker { margin: 0 0 0.75rem; color: var(--copper); font-weight: 700; }
+.home-hero h1 { font-size: clamp(2.2rem, 5vw, 3.5rem); letter-spacing: -0.01em; }
+.home-hero__art { align-self: stretch; min-height: 300px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); }
+/* The woven chitenge band from the navbar, as a whole panel */
+.weave {
+  height: 100%;
+  background:
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--copper) 85%, transparent) 0 10px, transparent 10px 22px),
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--ink) 25%, transparent) 0 4px, transparent 4px 22px),
+    repeating-linear-gradient(90deg, var(--green) 0 56px, var(--ink) 56px 68px, var(--red) 68px 80px, var(--green) 80px 136px, var(--copper) 136px 150px, var(--green) 150px 190px);
+}
+@media (max-width: 760px) {
+  .home-hero { grid-template-columns: 1fr; }
+  .home-hero__art { min-height: 0; height: 72px; order: -1; }
+}
+
+/* Home: sections */
+.home-section { padding: 2.5rem 0 0.5rem; border-top: 1px solid var(--line); margin-top: 1.5rem; }
+.home-section > h2, .home-section__head h2 { font-size: 1.6rem; font-weight: 700; margin: 0 0 1.25rem; }
+.home-section__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.home-section__head a { font-weight: 600; }
+
+/* Service cards */
+.svc-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+.svc-grid--page { margin-top: 2rem; }
+.svc-card { position: relative; display: flex; flex-direction: column; gap: 0.6rem; padding: 1.4rem; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); transition: border-color 0.15s, transform 0.15s; }
+.svc-card:hover { border-color: var(--green); transform: translateY(-2px); }
+.svc-card:focus-within { outline: 3px solid var(--copper); outline-offset: 2px; }
+.svc-card__icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--green-soft); color: var(--green); }
+.svc-card__icon--large { width: 64px; height: 64px; flex: none; }
+.svc-card__name { font-size: 1.25rem; }
+.svc-card__link { color: var(--ink); text-decoration: none; }
+.svc-card__link::after { content: ""; position: absolute; inset: 0; border-radius: 16px; } /* the whole card is clickable */
+.svc-card__link:focus-visible { outline: none; }
+.svc-card__desc { margin: 0; color: var(--muted); flex: 1; }
+.svc-card__foot { margin: 0.4rem 0 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+.svc-card__fee { font-weight: 700; color: var(--copper); }
+.svc-card__go { font-weight: 600; color: var(--green); }
+@media (prefers-reduced-motion: reduce) { .svc-card, .svc-card:hover { transform: none; transition: none; } }
+
+/* How it works: a numbered journey (it really is a sequence) */
+.journey { list-style: none; counter-reset: step; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; }
+.journey__step { counter-increment: step; padding: 1.25rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.journey__step::before { content: counter(step); display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 0.8rem; border-radius: 50%; background: var(--copper); color: #fff; font-family: var(--font-display); font-weight: 700; }
+.journey__step h3 { font-size: 1.1rem; margin-bottom: 0.35rem; }
+.journey__step p { margin: 0; color: var(--muted); }
+@media (prefers-color-scheme: dark) { .journey__step::before { color: #1a120b; } }
+
+/* Service details */
+.svc-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
+.svc-head h1 { margin: 0; }
+.detail-list--steps { list-style: none; counter-reset: step; padding: 0; }
+.detail-list--steps li { counter-increment: step; display: flex; gap: 0.75rem; align-items: center; }
+.detail-list--steps li::before { content: counter(step); display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--green); color: var(--green); font-weight: 700; font-size: 0.9rem; }
+.sticky-cta { margin-top: 1rem; }
+@media (max-width: 760px) {
+  .sticky-cta { position: sticky; bottom: 0; margin: 1rem -1.25rem 0; padding: 0.75rem 1.25rem; background: var(--paper); border-top: 1px solid var(--line); }
+  .sticky-cta .btn { width: 100%; text-align: center; }
+}
+
+/* Log in and register: centred card */
+.auth-card { margin: 0 auto; box-shadow: var(--shadow); }
+
+/* Footer */
+.footer { margin-top: 3rem; }
+.pattern-band--thin { height: 6px; }
+.footer__grid { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: 1.5rem; padding-top: 1.75rem; padding-bottom: 1.75rem; align-items: start; }
+.footer__name { font-family: var(--font-display); font-weight: 700; color: var(--ink); font-size: 1rem; }
+.footer__links { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+.footer__links a { color: var(--muted); text-decoration: none; }
+.footer__links a:hover { color: var(--green); text-decoration: underline; }
+.footer__note { text-align: right; }
+@media (max-width: 760px) { .footer__grid { grid-template-columns: 1fr; } .footer__note { text-align: left; } }

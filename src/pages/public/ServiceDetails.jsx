@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getServiceBySlug } from "../../api/services";
+import ServiceIcon from "../../components/ServiceIcon";
 
 // Work out what to show for the fee.
 // Services with feeRules (like the event permit) charge different amounts depending on an answer.
@@ -66,7 +67,10 @@ export default function ServiceDetails() {
   return (
     <section className="service-detail">
       <p><Link to="/services">← All services</Link></p>
-      <h1>{service.name}</h1>
+      <div className="svc-head">
+        <span className="svc-card__icon svc-card__icon--large"><ServiceIcon slug={service.slug} size={34} /></span>
+        <h1>{service.name}</h1>
+      </div>
       <p className="lead">{service.description}</p>
 
       <dl className="facts">
@@ -90,9 +94,9 @@ export default function ServiceDetails() {
       )}
 
       <h2>How to apply</h2>
-      <ol className="detail-list">
+      <ol className="detail-list detail-list--steps">
         {steps.map((step) => <li key={step.id}>{step.title}</li>)}
-        <li>Review and {hasPayment ? "pay" : "submit"}</li>
+        <li>Review, sign and submit</li>
       </ol>
 
       {afterSteps.length > 0 && (
@@ -104,7 +108,12 @@ export default function ServiceDetails() {
         </>
       )}
 
-      <Link to={`/apply/${service.slug}`} className="btn">Start application</Link>
+      {hasPayment && (
+        <p className="field-hint">You pay the fee only after an officer approves your application.</p>
+      )}
+      <div className="sticky-cta">
+        <Link to={`/apply/${service.slug}`} className="btn btn--large">Start application</Link>
+      </div>
     </section>
   );
 }
