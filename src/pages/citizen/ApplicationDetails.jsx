@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { getApplication } from "../../api/applications";
 import { downloadDocument } from "../../api/documents";
 import { mockPay } from "../../api/payments";
@@ -14,6 +14,7 @@ const ACTION_LABELS = {
   APPROVED: "Approved",
   REJECTED: "Rejected",
   RETURNED: "Returned for changes",
+  RESUBMITTED: "Resubmitted with changes",
   REVERTED: "Returned for changes",
 };
 
@@ -152,6 +153,7 @@ function PaymentCard({ app, onPaid }) {
 
 export default function ApplicationDetails() {
   const { referenceNo } = useParams();
+  const location = useLocation();
   const [app, setApp] = useState(null);
   const [error, setError] = useState(null);
 
@@ -206,10 +208,20 @@ export default function ApplicationDetails() {
         <span>Applied {formatDate(app.createdAt)}</span>
       </div>
 
+      {location.state?.resubmitted && (
+        <div className="notice" role="status">
+          <strong>Application resubmitted.</strong> It’s back with the ministry for review.
+        </div>
+      )}
       {returned && latestComment && (
         <div className="notice notice--error" role="status">
           <strong>The ministry needs more from you.</strong> {latestComment.comment}
         </div>
+      )}
+      {app.status === "REVERTED" && (
+        <p>
+          <Link to={`/my-applications/${app.referenceNo}/resubmit`} className="btn">Fix and resubmit</Link>
+        </p>
       )}
       {app.status === "REJECTED" && latestComment && (
         <div className="notice notice--error" role="status">
