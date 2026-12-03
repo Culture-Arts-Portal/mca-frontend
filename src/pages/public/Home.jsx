@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { getServices } from "../../api/services";
 import { useAuth } from "../../context/AuthContext";
 import ServiceCard from "../../components/ServiceCard";
+import heroLarge from "../../assets/kuomboka-1440.jpg";
+import heroSmall from "../../assets/kuomboka-800.jpg";
 
 // The journey every service follows, from the citizen's side.
 const STEPS = [
@@ -23,24 +25,33 @@ export default function Home() {
 
   return (
     <>
-      <section className="home-hero">
-        <div className="home-hero__text">
+      <section
+        className="home-hero"
+        style={{ "--hero-lg": `url(${heroLarge})`, "--hero-sm": `url(${heroSmall})` }}
+      >
+        <div className="home-hero__inner container">
           <p className="home-hero__kicker">Ministry of Culture and Arts eServices</p>
           <h1>Register your art, get event permits and apply for grants online.</h1>
-          <p className="lead">
+          <p className="home-hero__lead">
             Apply from your phone or computer, follow every step of the review, and download your
             certificate when it’s ready. No queues, no paper forms.
           </p>
           <div className="hero__actions">
-            <Link to="/services" className="btn btn--large">See all services</Link>
+            <Link to="/services" className="btn btn--large btn--on-photo">See all services</Link>
             {isLoggedIn
-              ? <Link to="/my-applications" className="btn btn--ghost btn--large">My applications</Link>
-              : <Link to="/register" className="btn btn--ghost btn--large">Create an account</Link>}
+              ? <Link to="/my-applications" className="btn btn--ghost btn--large btn--ghost-on-photo">My applications</Link>
+              : <Link to="/register" className="btn btn--ghost btn--large btn--ghost-on-photo">Create an account</Link>}
           </div>
         </div>
-        <div className="home-hero__art" aria-hidden="true">
-          <div className="weave" />
-        </div>
+        {/* CC BY-SA 4.0: the credit must stay with the photo */}
+        <p className="home-hero__credit">
+          The Nalikwanda at the Kuomboka ceremony, Mongu. Photo:{" "}
+          <a href="https://commons.wikimedia.org/wiki/File:Kumboka_Ceremony_in_Mongu_04.jpg" target="_blank" rel="noreferrer">
+            Chise95
+          </a>
+          ,{" "}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>
+        </p>
       </section>
 
       {services.length > 0 && (
