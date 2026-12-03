@@ -4,6 +4,7 @@ import { getServiceBySlug } from "../../api/services";
 import { submitApplication } from "../../api/applications";
 import { uploadDocuments, deleteDocument } from "../../api/documents";
 import DynamicForm from "../../components/form/DynamicForm";
+import { useAuth } from "../../context/AuthContext";
 
 function fileFieldNames(schema) {
   return new Set(schema.steps.flatMap((s) => s.fields).filter((f) => f.type === "file").map((f) => f.name));
@@ -11,6 +12,7 @@ function fileFieldNames(schema) {
 
 export default function Apply() {
   const { slug } = useParams();
+  const { user } = useAuth();
   const [service, setService] = useState(null);
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
@@ -87,12 +89,12 @@ export default function Apply() {
     remove: (doc) => deleteDocument(doc.id),
   };
 
-  async function handleSubmit(answers) {
+  async function handleSubmit(answers, declaration) {
     // File fields hold the uploaded documents; the server only wants their ids.
     const formData = Object.fromEntries(
       Object.entries(answers).map(([name, value]) => [name, fileFields.has(name) ? value.map((d) => d.id) : value])
     );
-    const submitted = await submitApplication(service.slug, formData);
+    const submitted = await submitApplication(service.slug, formData, declaration);
     setResult(submitted);
     window.scrollTo({ top: 0 });
   }
@@ -106,7 +108,9 @@ export default function Apply() {
           included automatically. You don’t need to upload them again.
         </div>
       )}
-      <DynamicForm key={service.slug} schema={schema} baseFee={service.fee} onSubmit={handleSubmit} fileHandlers={fileHandlers} />
+      <DynamicForm key={service.slug} schema={schema} baseFee={service.fee} onSubmit={handleSubmit} fileHandlers={fileHandlers}
+        accountName={user?.name ?? ""}
+      />
     </section>
   );
 }

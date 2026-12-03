@@ -2,8 +2,9 @@ import client from "./client";
 
 // Citizen application endpoints, from the "Application endpoints" section of API.md.
 
-export async function submitApplication(serviceSlug, formData) {
-  const res = await client.post("/applications", { serviceSlug, formData });
+// declaration = { typedName, agreed: true }: the applicant's signature, sent outside formData.
+export async function submitApplication(serviceSlug, formData, declaration) {
+  const res = await client.post("/applications", { serviceSlug, formData, ...(declaration && { declaration }) });
   return res.data; // -> { id, referenceNo, status, currentStep, fee }
 }
 
