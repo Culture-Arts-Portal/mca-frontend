@@ -99,6 +99,12 @@ export function validateField(field, value, values, labels = {}) {
     if (max && value > max) return max === todayString() ? "Can’t be in the future." : `Must be on or before ${max}.`;
     const other = values[rules.notBefore];
     if (other && value < other) return `Can’t be before the ${(labels[rules.notBefore] ?? "earlier date").toLowerCase()}.`;
+    // minAge: a date of birth at least this many years ago (the backend checks the same rule).
+    if (rules.minAge) {
+      const today = todayString();
+      const latest = `${Number(today.slice(0, 4)) - rules.minAge}${today.slice(4)}`;
+      if (value > latest) return `You must be at least ${rules.minAge} years old to apply.`;
+    }
   }
 
   if (rules.mustBe !== undefined && value !== rules.mustBe) return rules.mustBeMessage ?? "This answer stops you continuing.";
@@ -144,10 +150,20 @@ export function visibleValues(schema, values) {
   }
   return result;
 }// How an answer appears to people: option labels instead of values, file names, counts.
+// "2026-12-02" -> "2 December 2026". Built from the parts, so the time zone can't shift the day.
+export function formatDateAnswer(value) {
+  const [y, m, d] = String(value).split("-").map(Number);
+  if (!y || !m || !d) return String(value);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", {
+    day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+  });
+}
+
 export function displayAnswer(field, value) {
   if (value === undefined || value === null || value === "" || (Array.isArray(value) && value.length === 0)) {
     return "Not provided";
   }
+  if (field.type === "date") return formatDateAnswer(value);
   if (field.type === "choice" || field.type === "select") {
     return field.options.find((o) => o.value === value)?.label ?? value;
   }
