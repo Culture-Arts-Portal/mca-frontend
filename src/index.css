@@ -206,3 +206,10 @@ button.btn { font: inherit; font-weight: 600; cursor: pointer; }
 .upload:has(input:disabled) { opacity: 0.6; cursor: wait; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .doc-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.25rem; }
+/* Downloads and payment (Week 7) */
+.doc-list__item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 1rem; }
+.pay-card { margin-top: 1.5rem; padding: 1.25rem; border: 2px solid var(--copper); border-radius: 14px; background: var(--surface); display: grid; gap: 0.75rem; }
+.pay-card h2 { margin: 0; }
+.pay-card p { margin: 0; }
+.pay-card dl { margin: 0; }
+.pay-card .btn { justify-self: start; min-height: 52px; }
