@@ -205,3 +205,4 @@ button.btn { font: inherit; font-weight: 600; cursor: pointer; }
 /* File uploads (Week 7) */
 .upload:has(input:disabled) { opacity: 0.6; cursor: wait; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.doc-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.25rem; }

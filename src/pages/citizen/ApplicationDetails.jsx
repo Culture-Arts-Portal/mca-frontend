@@ -21,6 +21,23 @@ function actionLabel(action) {
 }
 
 // Where each workflow step stands: done, current, upcoming or stopped.
+function formatSize(bytes) {
+  return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`;
+}
+
+// The names and sizes of a list of uploaded documents.
+function DocList({ docs }) {
+  if (docs.length === 0) return "Not uploaded";
+  return (
+    <ul className="doc-list">
+      {docs.map((doc) => (
+        <li key={doc.id}>
+          {doc.originalName} <span className="field-hint">({formatSize(doc.sizeBytes)})</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 function stepState(step, app) {
     if (REVIEW_FINISHED.includes(app.status)) return "done";
   if (step.stepOrder < app.currentStep) return "done";
@@ -61,7 +78,11 @@ export default function ApplicationDetails() {
   const latestComment = history.find((h) => h.comment);
   const steps = [...(app.workflowSteps ?? [])].sort((a, b) => a.stepOrder - b.stepOrder);
   const schemaSteps = app.service.formSchema?.steps ?? [];
-
+  // Files the citizen uploaded (not ones the ministry generates, like invoices or permits).
+  const uploads = (app.documents ?? []).filter((d) => !d.kind || d.kind === "UPLOAD");
+  // Uploads that don't belong to a field on this form, e.g. reused from an artist registration.
+  const fieldNames = new Set(schemaSteps.flatMap((s) => s.fields).map((f) => f.name));
+  const otherDocs = uploads.filter((d) => !fieldNames.has(d.fieldName));
   return (
     <section className="app-detail">
       <p><Link to="/my-applications">← My applications</Link></p>
@@ -125,13 +146,24 @@ export default function ApplicationDetails() {
           <section className="review-card" key={step.id}>
             <h3>{step.title}</h3>
             <dl>
-              {visibleFields(step, app.formData).filter((f) => f.type !== "file").map((field) => (
+                    {visibleFields(step, app.formData).map((field) => (
                 <div className="review-row" key={field.name}>
                   <dt>{field.label}</dt>
-                  <dd>{displayAnswer(field, app.formData[field.name])}</dd>
+                                  <dd>
+                    {field.type === "file"
+                      ? <DocList docs={uploads.filter((d) => d.fieldName === field.name)} />
+                      : displayAnswer(field, app.formData[field.name])}
+                  </dd>
                 </div>
               ))}
             </dl>
+                  {otherDocs.length > 0 && (
+        <>
+          <h2>Other documents included</h2>
+          <p className="field-hint">From your earlier applications, like your artist registration.</p>
+          <DocList docs={otherDocs} />
+        </>
+      )}
           </section>
         ))}
       </div>
