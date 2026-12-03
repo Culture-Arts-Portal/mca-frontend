@@ -19,3 +19,16 @@ export async function uploadDocuments(serviceSlug, fieldName, files) {
 export async function deleteDocument(id) {
   await client.delete(`/documents/${id}`);
 }
+// Download one document (an upload or a PDF from the ministry) and save it on the device.
+// The file needs the login token, so a plain link won't work: we fetch it, then save it.
+export async function downloadDocument(doc) {
+  const blob = await client.get(`/documents/${doc.id}`, { responseType: "blob" }); // client.js returns the Blob
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = doc.originalName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
