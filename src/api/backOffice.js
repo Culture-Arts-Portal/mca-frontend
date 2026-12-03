@@ -89,3 +89,10 @@ export async function getDocumentFile(id) {
   const res = await client.get(`/documents/${id}`, { responseType: "blob" });
   return res; // client.js returns the response body, which is the Blob here
 }
+
+// PATCH /payments/:id/verify: the assigned case officer (or an admin) confirms the money arrived (D12).
+// Needed before a paid application can be approved for issuance.
+export async function verifyPayment(paymentId) {
+  const res = await client.patch(`/payments/${paymentId}/verify`);
+  return res.data;
+}
