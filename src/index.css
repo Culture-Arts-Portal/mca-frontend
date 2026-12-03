@@ -218,3 +218,133 @@ button.btn { font: inherit; font-weight: 600; cursor: pointer; }
 .verify-pay { display: grid; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .verify-pay p { margin: 0; }
 .verify-pay .btn { justify-self: start; }
+
+/* ---------- Polish: citizen pages (Week 8) ---------- */
+:root { --green-soft: color-mix(in srgb, var(--green) 10%, var(--surface)); --shadow: 0 1px 2px rgb(16 24 20 / 6%), 0 4px 16px rgb(16 24 20 / 6%); }
+@media (prefers-color-scheme: dark) { :root { --shadow: none; } }
+
+h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.2; margin: 0; }
+.btn { transition: filter 0.15s, background 0.15s; }
+.btn--ghost:hover { background: var(--green-soft); filter: none; }
+.btn--large { padding: 0.85rem 1.5rem; font-size: 1.05rem; min-height: 52px; }
+
+/* Home: hero. A dark green panel with the headline, beside a slideshow of ceremonies from different provinces. */
+.home-hero {
+  margin: -3rem calc(50% - 50vw) 0;  /* full width, up to the navbar */
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+  min-height: clamp(520px, 76vh, 700px);
+  background: #10291b;
+  color: #fff;
+}
+.home-hero__panel {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 3.5rem clamp(1.25rem, 4vw, 3.5rem) 3.5rem max(1.25rem, calc((100vw - 1080px) / 2 + 1.25rem));
+  background:
+    radial-gradient(120% 80% at 0% 100%, rgb(184 102 42 / 22%), transparent 60%),
+    #10291b;
+}
+.home-hero__kicker { margin: 0 0 0.9rem; color: #f2b27a; font-weight: 700; }
+.home-hero h1 { color: #fff; font-size: clamp(2.1rem, 4vw, 3.3rem); letter-spacing: -0.015em; text-wrap: balance; }
+.home-hero__lead { font-size: 1.15rem; color: rgb(255 255 255 / 86%); margin: 0; }
+.btn--on-photo { background: #f2f7f3; border-color: #f2f7f3; color: #123b22; }
+.btn--on-photo:hover { background: #fff; filter: none; }
+.btn--ghost-on-photo, .btn--ghost-on-photo:hover { color: #fff; border-color: rgb(255 255 255 / 80%); background: transparent; }
+.btn--ghost-on-photo:hover { background: rgb(255 255 255 / 12%); }
+@media (prefers-color-scheme: dark) { .btn--on-photo { color: #123b22; } .btn--ghost-on-photo { color: #fff; } }
+
+/* The collage: one big tile (ceremonies) and three smaller ones (music, crafts, painting and sculpture) */
+.collage { display: flex; flex-direction: column; background: #0b1f14; padding: 10px; gap: 8px; }
+.collage__grid { list-style: none; margin: 0; padding: 0; flex: 1; display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 1.45fr 1fr; min-height: 460px; }
+.collage__tile { position: relative; overflow: hidden; border-radius: 10px; background: #183625; }
+.collage__tile--ceremony { grid-column: 1 / -1; }
+.collage__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.05); transition: opacity 1.1s ease, transform 6s ease-out; }
+.collage__img.is-on { opacity: 1; transform: scale(1); }
+.collage__tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(6 18 11 / 78%) 0%, rgb(6 18 11 / 15%) 42%, transparent 60%); pointer-events: none; }
+.collage__label { position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.6rem; margin: 0; z-index: 1; display: grid; gap: 0.15rem; }
+.collage__art { justify-self: start; padding: 0.1rem 0.55rem; border-radius: 999px; background: #f2b27a; color: #3a1d08; font-size: 0.78rem; font-weight: 700; }
+.collage__art-short { display: none; }
+.collage__caption { color: #fff; font-size: 0.92rem; line-height: 1.3; text-shadow: 0 1px 3px rgb(0 0 0 / 55%); }
+.collage__tile--ceremony .collage__caption { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; }
+.collage__foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0 0.25rem; }
+.collage__credit { margin: 0; font-size: 0.75rem; color: rgb(255 255 255 / 72%); }
+.collage__credit a { color: inherit; }
+.collage__pause { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 36px; padding: 0 0.8rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / 55%); background: transparent; color: #fff; font: inherit; font-size: 0.85rem; cursor: pointer; flex: none; }
+.collage__pause:hover { background: rgb(255 255 255 / 10%); }
+.collage__pause:focus-visible { outline: 3px solid #f2b27a; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .collage__img, .collage__img.is-on { transition: none; transform: none; } }
+
+@media (max-width: 860px) {
+  .home-hero { grid-template-columns: 1fr; min-height: 0; }
+  .home-hero__panel { padding: 2.25rem 1.25rem 2.5rem; order: 2; }
+  .collage { order: 1; padding: 6px; gap: 6px; }
+  .collage__grid { gap: 6px; min-height: 0; grid-template-rows: auto auto; }
+  .collage__tile--ceremony { aspect-ratio: 4 / 3; }
+  .collage__tile:not(.collage__tile--ceremony) { aspect-ratio: 1 / 1; }
+  .collage__tile:not(.collage__tile--ceremony) .collage__caption { display: none; }
+  .collage__art { font-size: 0.72rem; }
+  .collage__art-long { display: none; }
+  .collage__art-short { display: inline; }
+}
+
+/* Every province, every people */
+
+/* Home: sections */
+.home-section { padding: 2.5rem 0 0.5rem; border-top: 1px solid var(--line); margin-top: 1.5rem; }
+.home-hero + .home-section { border-top: 0; margin-top: 1rem; }
+.home-section > h2, .home-section__head h2 { font-size: 1.6rem; font-weight: 700; margin: 0 0 1.25rem; }
+.home-section__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.home-section__head a { font-weight: 600; }
+
+/* Service cards */
+.svc-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+.svc-grid--page { margin-top: 2rem; }
+.svc-card { position: relative; display: flex; flex-direction: column; gap: 0.6rem; padding: 1.4rem; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); transition: border-color 0.15s, transform 0.15s; }
+.svc-card:hover { border-color: var(--green); transform: translateY(-2px); }
+.svc-card:focus-within { outline: 3px solid var(--copper); outline-offset: 2px; }
+.svc-card__icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--green-soft); color: var(--green); }
+.svc-card__icon--large { width: 64px; height: 64px; flex: none; }
+.svc-card__name { font-size: 1.25rem; }
+.svc-card__link { color: var(--ink); text-decoration: none; }
+.svc-card__link::after { content: ""; position: absolute; inset: 0; border-radius: 16px; } /* the whole card is clickable */
+.svc-card__link:focus-visible { outline: none; }
+.svc-card__desc { margin: 0; color: var(--muted); flex: 1; }
+.svc-card__foot { margin: 0.4rem 0 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+.svc-card__fee { font-weight: 700; color: var(--copper); }
+.svc-card__go { font-weight: 600; color: var(--green); }
+@media (prefers-reduced-motion: reduce) { .svc-card, .svc-card:hover { transform: none; transition: none; } }
+
+/* How it works: a numbered journey (it really is a sequence) */
+.journey { list-style: none; counter-reset: step; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; }
+.journey__step { counter-increment: step; padding: 1.25rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.journey__step::before { content: counter(step); display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 0.8rem; border-radius: 50%; background: var(--copper); color: #fff; font-family: var(--font-display); font-weight: 700; }
+.journey__step h3 { font-size: 1.1rem; margin-bottom: 0.35rem; }
+.journey__step p { margin: 0; color: var(--muted); }
+@media (prefers-color-scheme: dark) { .journey__step::before { color: #1a120b; } }
+
+/* Service details */
+.svc-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
+.svc-head h1 { margin: 0; }
+.detail-list--steps { list-style: none; counter-reset: step; padding: 0; }
+.detail-list--steps li { counter-increment: step; display: flex; gap: 0.75rem; align-items: center; }
+.detail-list--steps li::before { content: counter(step); display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--green); color: var(--green); font-weight: 700; font-size: 0.9rem; }
+.sticky-cta { margin-top: 1rem; }
+@media (max-width: 760px) {
+  .sticky-cta { position: sticky; bottom: 0; margin: 1rem -1.25rem 0; padding: 0.75rem 1.25rem; background: var(--paper); border-top: 1px solid var(--line); }
+  .sticky-cta .btn { width: 100%; text-align: center; }
+}
+
+/* Log in and register: centred card */
+.auth-card { margin: 0 auto; box-shadow: var(--shadow); }
+
+/* Footer */
+.footer { margin-top: 3rem; }
+.pattern-band--thin { height: 6px; }
+.footer__grid { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: 1.5rem; padding-top: 1.75rem; padding-bottom: 1.75rem; align-items: start; }
+.footer__name { font-family: var(--font-display); font-weight: 700; color: var(--ink); font-size: 1rem; }
+.footer__links { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+.footer__links a { color: var(--muted); text-decoration: none; }
+.footer__links a:hover { color: var(--green); text-decoration: underline; }
+.footer__note { text-align: right; }
+@media (max-width: 760px) { .footer__grid { grid-template-columns: 1fr; } .footer__note { text-align: left; } }
+.layout { overflow-x: clip; } /* the full-width hero must not cause sideways scrolling */

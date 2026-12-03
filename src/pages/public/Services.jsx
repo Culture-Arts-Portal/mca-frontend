@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getServices } from "../../api/services";
-import { Link } from "react-router-dom";
+import ServiceCard from "../../components/ServiceCard";
+
 export default function Services() {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,7 +18,7 @@ export default function Services() {
   return (
     <section>
       <h1>Services</h1>
-      <p className="lead">Choose a service to see what you need and how to apply.</p>
+      <p className="lead">Choose a service to see what you need, what it costs and how to apply.</p>
 
       {loading && <p className="status">Loading services…</p>}
 
@@ -28,20 +29,14 @@ export default function Services() {
       )}
 
       {!loading && !error && services.length === 0 && (
-        <p className="status">No services are published yet. Run the seed script to add the first three.</p>
+        <p className="status">No services are published yet. Check back soon.</p>
       )}
 
-      <ul className="service-list">
-        {services.map((service) => (
-          <li key={service.id} className="service">
-           <h2><Link to={`/services/${service.slug}`}>{service.name}</Link></h2> 
-            <p>{service.description}</p>
-            <p className="service__fee">
-              {Number(service.fee) > 0 ? `Fee: K${Number(service.fee).toFixed(2)}` : "No fee"}
-            </p>
-          </li>
-        ))}
-      </ul>
+      {services.length > 0 && (
+        <ul className="svc-grid svc-grid--page">
+          {services.map((service) => <ServiceCard key={service.id} service={service} />)}
+        </ul>
+      )}
     </section>
   );
 }
