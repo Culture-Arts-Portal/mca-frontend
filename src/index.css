@@ -228,50 +228,77 @@ h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.2; margi
 .btn--ghost:hover { background: var(--green-soft); filter: none; }
 .btn--large { padding: 0.85rem 1.5rem; font-size: 1.05rem; min-height: 52px; }
 
-/* Home: hero. A full-width photo of the Kuomboka ceremony, darkened so the text stays readable. */
+/* Home: hero. A dark green panel with the headline, beside a slideshow of ceremonies from different provinces. */
 .home-hero {
-  position: relative;
-  margin: -3rem calc(50% - 50vw) 0;  /* break out of the page container, up to the navbar */
-  min-height: clamp(520px, 78vh, 720px);
-  display: flex;
-  align-items: center;
+  margin: -3rem calc(50% - 50vw) 0;  /* full width, up to the navbar */
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+  min-height: clamp(520px, 76vh, 700px);
+  background: #10291b;
   color: #fff;
-  background-color: #0f2a1b;
-  background-image:
-    linear-gradient(270deg, rgb(8 22 14 / 90%) 0%, rgb(8 22 14 / 74%) 40%, rgb(8 22 14 / 10%) 70%),
-    linear-gradient(0deg, rgb(8 22 14 / 50%) 0%, transparent 30%),
-    var(--hero-lg);
-  background-size: cover;
-  background-position: center;
 }
-.home-hero__inner { position: relative; padding-top: 3.5rem; padding-bottom: 4.5rem; }
-/* The text sits on the right, so the Nalikwanda (on the left of the photo) stays in view */
-.home-hero__inner { display: flex; flex-direction: column; align-items: flex-end; }
-.home-hero__inner > * { width: min(100%, 36rem); }
-.home-hero__kicker { margin: 0 0 0.9rem; color: #f2b27a; font-weight: 700; letter-spacing: 0.01em; }
-.home-hero h1 { color: #fff; font-size: clamp(2.3rem, 5.2vw, 3.8rem); letter-spacing: -0.015em; text-wrap: balance; }
-.home-hero__lead { font-size: 1.2rem; color: rgb(255 255 255 / 88%); }
+.home-hero__panel {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 3.5rem clamp(1.25rem, 4vw, 3.5rem) 3.5rem max(1.25rem, calc((100vw - 1080px) / 2 + 1.25rem));
+  background:
+    radial-gradient(120% 80% at 0% 100%, rgb(184 102 42 / 22%), transparent 60%),
+    #10291b;
+}
+.home-hero__kicker { margin: 0 0 0.9rem; color: #f2b27a; font-weight: 700; }
+.home-hero h1 { color: #fff; font-size: clamp(2.1rem, 4vw, 3.3rem); letter-spacing: -0.015em; text-wrap: balance; }
+.home-hero__lead { font-size: 1.15rem; color: rgb(255 255 255 / 86%); margin: 0; }
 .btn--on-photo { background: #f2f7f3; border-color: #f2f7f3; color: #123b22; }
 .btn--on-photo:hover { background: #fff; filter: none; }
-.btn--ghost-on-photo, .btn--ghost-on-photo:hover { color: #fff; border-color: rgb(255 255 255 / 85%); background: rgb(255 255 255 / 8%); }
-.btn--ghost-on-photo:hover { background: rgb(255 255 255 / 18%); }
+.btn--ghost-on-photo, .btn--ghost-on-photo:hover { color: #fff; border-color: rgb(255 255 255 / 80%); background: transparent; }
+.btn--ghost-on-photo:hover { background: rgb(255 255 255 / 12%); }
 @media (prefers-color-scheme: dark) { .btn--on-photo { color: #123b22; } .btn--ghost-on-photo { color: #fff; } }
-.home-hero__credit { position: absolute; left: 1rem; bottom: 0.6rem; margin: 0; font-size: 0.78rem; color: rgb(255 255 255 / 80%); text-shadow: 0 1px 2px rgb(0 0 0 / 60%); }
-.home-hero__credit a { color: inherit; }
-@media (max-width: 760px) {
-  .home-hero {
-    min-height: 0;
-    background-image:
-      linear-gradient(0deg, rgb(8 22 14 / 92%) 0%, rgb(8 22 14 / 78%) 55%, rgb(8 22 14 / 35%) 100%),
-      var(--hero-sm);
-    background-position: 35% center;
-  }
-  .home-hero__inner { padding-top: 7rem; padding-bottom: 3.5rem; align-items: stretch; }
+
+/* The slideshow */
+.hero-show { position: relative; display: grid; grid-template-rows: 1fr auto; min-height: 100%; }
+.hero-show__frame { position: relative; overflow: hidden; min-height: 320px; }
+.hero-show__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity 1.2s ease, transform 8s ease-out; }
+.hero-show__img.is-on { opacity: 1; transform: scale(1); }
+.hero-show__frame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(8 22 14 / 70%) 0%, transparent 40%); pointer-events: none; }
+.hero-show__bar { position: absolute; left: 0; right: 0; bottom: 1.6rem; display: flex; justify-content: space-between; align-items: end; gap: 1rem; padding: 0 1.5rem; }
+.hero-show__caption { margin: 0; display: grid; text-shadow: 0 1px 3px rgb(0 0 0 / 50%); }
+.hero-show__caption strong { font-family: var(--font-display); font-size: 1.35rem; }
+.hero-show__caption span { color: rgb(255 255 255 / 88%); }
+.hero-show__controls { display: flex; align-items: center; gap: 0.4rem; }
+.hero-show__dot { width: 44px; height: 44px; border: 0; padding: 0; background: none; cursor: pointer; position: relative; }
+.hero-show__dot::before { content: ""; position: absolute; left: 10px; right: 10px; top: 20px; height: 4px; border-radius: 2px; background: rgb(255 255 255 / 45%); transition: background 0.2s; }
+.hero-show__dot.is-on::before { background: #f2b27a; }
+.hero-show__pause { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgb(255 255 255 / 70%); background: rgb(0 0 0 / 25%); color: #fff; cursor: pointer; }
+.hero-show__dot:focus-visible, .hero-show__pause:focus-visible { outline: 3px solid #f2b27a; outline-offset: 2px; }
+.hero-show__credit { position: absolute; right: 1.5rem; bottom: 0.35rem; margin: 0; font-size: 0.75rem; color: rgb(255 255 255 / 75%); }
+.hero-show__credit a { color: inherit; }
+@media (prefers-reduced-motion: reduce) { .hero-show__img, .hero-show__img.is-on { transition: none; transform: none; } }
+
+@media (max-width: 860px) {
+  .home-hero { grid-template-columns: 1fr; min-height: 0; }
+  .home-hero__panel { padding: 2.25rem 1.25rem 2.5rem; order: 2; }
+  .hero-show { order: 1; }
+  .hero-show__frame { aspect-ratio: 4 / 3; min-height: 0; }
+  .hero-show__bar { bottom: 1.6rem; padding: 0 0.75rem 0 1rem; align-items: center; }
+  .hero-show__caption strong { font-size: 1.15rem; }
+  .hero-show__caption span { font-size: 0.9rem; }
+  .hero-show__dot { width: 30px; }
+  .hero-show__dot::before { left: 6px; right: 6px; }
+  .hero-show__credit { right: 1rem; left: 1rem; }
 }
+
+/* Every province, every people */
+.heritage__intro { max-width: 44rem; }
+.heritage__intro h2 { font-size: 1.6rem; font-weight: 700; margin: 0 0 0.75rem; }
+.heritage__intro .lead { margin-top: 0; }
+.heritage__list { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 0.6rem; }
+.heritage__item { display: grid; gap: 0.1rem; padding: 0.8rem 1rem; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--copper); }
+.heritage__name { font-family: var(--font-display); font-weight: 600; }
+.heritage__where { color: var(--muted); font-size: 0.95rem; }
+.heritage__motto { margin: 1.5rem 0 0; font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; color: var(--green); }
 
 /* Home: sections */
 .home-section { padding: 2.5rem 0 0.5rem; border-top: 1px solid var(--line); margin-top: 1.5rem; }
-.home-hero + .home-section { border-top: 0; margin-top: 0.5rem; }
+.home-hero + .home-section { border-top: 0; margin-top: 1rem; }
 .home-section > h2, .home-section__head h2 { font-size: 1.6rem; font-weight: 700; margin: 0 0 1.25rem; }
 .home-section__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 .home-section__head a { font-weight: 600; }

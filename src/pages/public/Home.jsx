@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { getServices } from "../../api/services";
 import { useAuth } from "../../context/AuthContext";
 import ServiceCard from "../../components/ServiceCard";
-import heroLarge from "../../assets/kuomboka-1440.jpg";
-import heroSmall from "../../assets/kuomboka-800.jpg";
+import HeroSlideshow from "../../components/home/HeroSlideshow";
+import { CEREMONIES } from "../../components/home/heritage";
 
 // The journey every service follows, from the citizen's side.
 const STEPS = [
@@ -25,16 +25,13 @@ export default function Home() {
 
   return (
     <>
-      <section
-        className="home-hero"
-        style={{ "--hero-lg": `url(${heroLarge})`, "--hero-sm": `url(${heroSmall})` }}
-      >
-        <div className="home-hero__inner container">
+      <section className="home-hero">
+        <div className="home-hero__panel">
           <p className="home-hero__kicker">Ministry of Culture and Arts eServices</p>
           <h1>Register your art, get event permits and apply for grants online.</h1>
           <p className="home-hero__lead">
-            Apply from your phone or computer, follow every step of the review, and download your
-            certificate when it’s ready. No queues, no paper forms.
+            For artists and organisers in every province. Apply from your phone or computer, follow
+            every step of the review, and download your certificate when it’s ready.
           </p>
           <div className="hero__actions">
             <Link to="/services" className="btn btn--large btn--on-photo">See all services</Link>
@@ -43,15 +40,7 @@ export default function Home() {
               : <Link to="/register" className="btn btn--ghost btn--large btn--ghost-on-photo">Create an account</Link>}
           </div>
         </div>
-        {/* CC BY-SA 4.0: the credit must stay with the photo */}
-        <p className="home-hero__credit">
-          The Nalikwanda at the Kuomboka ceremony, Mongu. Photo:{" "}
-          <a href="https://commons.wikimedia.org/wiki/File:Kumboka_Ceremony_in_Mongu_04.jpg" target="_blank" rel="noreferrer">
-            Chise95
-          </a>
-          ,{" "}
-          <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>
-        </p>
+        <HeroSlideshow />
       </section>
 
       {services.length > 0 && (
@@ -65,6 +54,26 @@ export default function Home() {
           </ul>
         </section>
       )}
+
+      <section className="home-section heritage">
+        <div className="heritage__intro">
+          <h2>Every province, every people</h2>
+          <p className="lead">
+            Zambia’s ceremonies, music, dance and crafts come from many peoples. This service is for all of
+            them, from the Barotse floodplain to the Luangwa valley. Here are a few of the ceremonies held
+            across the country.
+          </p>
+        </div>
+        <ul className="heritage__list">
+          {CEREMONIES.map((c) => (
+            <li key={c.name} className="heritage__item">
+              <span className="heritage__name">{c.name}</span>
+              <span className="heritage__where">{c.people} · {c.province}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="heritage__motto">One Zambia, One Nation</p>
+      </section>
 
       <section className="home-section">
         <h2>How it works</h2>
