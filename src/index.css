@@ -213,3 +213,8 @@ button.btn { font: inherit; font-weight: 600; cursor: pointer; }
 .pay-card p { margin: 0; }
 .pay-card dl { margin: 0; }
 .pay-card .btn { justify-self: start; min-height: 52px; }
+
+/* Back office: verify a paid invoice (D12) */
+.verify-pay { display: grid; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.verify-pay p { margin: 0; }
+.verify-pay .btn { justify-self: start; }

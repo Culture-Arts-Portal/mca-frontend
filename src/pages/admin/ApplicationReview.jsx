@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { assignCase, decideApplication, getApplication, getDocumentFile, getStaff } from "../../api/backOffice";
+import { assignCase, decideApplication, getApplication, getDocumentFile, getStaff, verifyPayment } from "../../api/backOffice";
 import { useAuth } from "../../context/AuthContext";
 import AnswerList from "../../components/backoffice/AnswerList";
 import { isVisible } from "../../components/form/schemaUtils";
@@ -26,6 +26,10 @@ function stepState(step, app) {
 
 // What "Approve" does at this stage, in plain words (matches workflow.js in the backend).
 function approveWording(app) {
+  // After payment, the only way forward is issuance (workflow.js: PAYMENT_PAID -> APPROVED_FOR_ISSUANCE).
+  if (app.status === "PAYMENT_PAID") {
+    return { label: "Approve for issuance", hint: "The fee is paid and verified. The permit or certificate is issued." };
+  }
   const steps = [...app.workflowSteps].sort((a, b) => a.stepOrder - b.stepOrder);
   const next = steps.find((s) => s.stepOrder > app.currentStep);
   if (next) {
@@ -210,10 +214,12 @@ function DocumentsPage({ app }) {
 
 function DecisionForm({ app, onDecided }) {
   const approve = approveWording(app);
+  const paid = app.status === "PAYMENT_PAID";
+  // A paid application can't be returned, only approved or rejected (and the payment refunded).
   const actions = [
     { id: "APPROVE", label: approve.label, hint: approve.hint },
-    { id: "RETURN", label: "Return to the applicant", hint: "Sends it back so they can fix something. Say exactly what they need to change." },
-    { id: "REJECT", label: "Reject", hint: "Final. Give the reason the applicant will see." },
+    ...(paid ? [] : [{ id: "RETURN", label: "Return to the applicant", hint: "Sends it back so they can fix something. Say exactly what they need to change." }]),
+    { id: "REJECT", label: "Reject", hint: paid ? "Final. The applicant’s payment is refunded. Give the reason they will see." : "Final. Give the reason the applicant will see." },
   ];
   const [action, setAction] = useState("");
   const [comment, setComment] = useState("");
@@ -275,7 +281,38 @@ function DecisionForm({ app, onDecided }) {
   );
 }
 
-function DecisionPage({ app, user, onDecided }) {
+// "Verify payment": the case officer confirms the money arrived before approving for issuance (D12).
+function VerifyPayment({ app, user, onVerified }) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const toVerify = app.payments.find((p) => p.status === "PAID" && !p.verifiedAt);
+  const mayVerify = user.role === "ADMIN" || app.assignedOfficer?.id === user.id;
+  if (!toVerify || !mayVerify) return null;
+
+  async function handleVerify() {
+    setSaving(true);
+    setError("");
+    try {
+      await verifyPayment(toVerify.id);
+      await onVerified();
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="verify-pay">
+      <p>Receipt <strong>{toVerify.receiptNo}</strong>: check the money arrived, then verify it. Approving for issuance needs this first.</p>
+      {error && <p className="field-error" role="alert">{error}</p>}
+      <button type="button" className="btn" onClick={handleVerify} disabled={saving}>
+        {saving ? "Verifying…" : `Verify payment of ${kwacha(toVerify.amount)}`}
+      </button>
+    </div>
+  );
+}
+
+function DecisionPage({ app, user, onDecided, onVerified }) {
   const total = app.payments.reduce((sum, p) => sum + Number(p.amount), 0);
   return (
     <div className="decision-grid">
@@ -302,11 +339,15 @@ function DecisionPage({ app, user, onDecided }) {
           {app.payments.length > 0 && (
             <ul className="plain-list">
               {app.payments.map((p) => (
-                <li key={p.id}><strong>{kwacha(p.amount)}</strong> <span className={`pay pay--${p.status.toLowerCase()}`}>{p.status.toLowerCase()}</span></li>
+                <li key={p.id}>
+                  <strong>{kwacha(p.amount)}</strong> <span className={`pay pay--${p.status.toLowerCase()}`}>{p.status.toLowerCase()}</span>
+                  {p.verifiedAt && <span className="field-hint"> · verified</span>}
+                </li>
               ))}
               {app.payments.length > 1 && <li>Total: {kwacha(total)}</li>}
             </ul>
           )}
+          <VerifyPayment app={app} user={user} onVerified={onVerified} />
         </div>
       </div>
       <div className="panel">
@@ -378,6 +419,12 @@ export default function ApplicationReview() {
   function handleAssigned(updated) {
     setResult({ ref: referenceNo, app: updated, error: null });
     setFlash(`Assigned to ${updated.assignedOfficer?.name}. It’s now in their My cases.`);
+  }
+
+  async function handleVerified() {
+    const fresh = await getApplication(referenceNo);
+    setResult({ ref: referenceNo, app: fresh, error: null });
+    setFlash("Payment verified. You can now approve it for issuance.");
   }
 
   function handleDecided(updated, action) {
@@ -455,7 +502,7 @@ export default function ApplicationReview() {
           </div>
         )}
         {page.id === "documents" && <DocumentsPage app={app} />}
-        {page.id === "decision" && <DecisionPage app={app} user={user} onDecided={handleDecided} />}
+        {page.id === "decision" && <DecisionPage app={app} user={user} onDecided={handleDecided} onVerified={handleVerified} />}
       </div>
 
       <div className="case-nav">
