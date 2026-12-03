@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { getServices } from "../../api/services";
 import { useAuth } from "../../context/AuthContext";
 import ServiceCard from "../../components/ServiceCard";
-import HeroSlideshow from "../../components/home/HeroSlideshow";
+import HeroCollage from "../../components/home/HeroCollage";
 import { CEREMONIES } from "../../components/home/heritage";
 
 // The journey every service follows, from the citizen's side.
@@ -40,7 +40,7 @@ export default function Home() {
               : <Link to="/register" className="btn btn--ghost btn--large btn--ghost-on-photo">Create an account</Link>}
           </div>
         </div>
-        <HeroSlideshow />
+        <HeroCollage />
       </section>
 
       {services.length > 0 && (

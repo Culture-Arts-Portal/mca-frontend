@@ -6,6 +6,12 @@ import ncwalaLarge from "../../assets/heritage/ncwala-large.jpg";
 import ncwalaSmall from "../../assets/heritage/ncwala-small.jpg";
 import makishiLarge from "../../assets/heritage/makishi-large.jpg";
 import makishiSmall from "../../assets/heritage/makishi-small.jpg";
+import drummers from "../../assets/arts/drummers.jpg";
+import drum from "../../assets/arts/drum.jpg";
+import stoneBowls from "../../assets/arts/plates.jpg";
+import carvings from "../../assets/arts/gourds.jpg";
+import woodPlate from "../../assets/arts/woodplate.jpg";
+import wireBike from "../../assets/arts/wirebike.jpg";
 
 const CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/";
 
@@ -61,4 +67,81 @@ export const CEREMONIES = [
   { name: "Shimunenga", people: "Ila", province: "Southern" },
   { name: "Kuomboka", people: "Lozi", province: "Western" },
   { name: "Kazanga", people: "Nkoya", province: "Western" },
+];
+
+// ---------- The home page collage ----------
+// Each tile shows one art form and moves through its own photos. All from Wikimedia Commons
+// (CC BY-SA), credited under the collage.
+
+const CC_BY_SA_3 = "https://creativecommons.org/licenses/by-sa/3.0/";
+const commons = (file) => `https://commons.wikimedia.org/wiki/File:${file}`;
+
+export const TILES = [
+  {
+    id: "ceremony",
+    short: "Ceremony", // label on small screens
+    art: "Ceremony and dance",
+    photos: SLIDES.map((s) => ({
+      src: s.small, srcLarge: s.large, focus: s.focus, alt: s.alt,
+      caption: `${s.ceremony} · ${s.people}, ${s.province}`,
+      photographer: s.photographer, source: s.source, license: s.license, licenseUrl: s.licenseUrl,
+    })),
+  },
+  {
+    id: "music",
+    short: "Music", // label on small screens
+    art: "Music",
+    photos: [
+      {
+        src: drummers, focus: "40% 50%", caption: "Drummers at a traditional ceremony",
+        alt: "Drummers play for dancers at an outdoor ceremony",
+        photographer: "Chipotle84", source: commons("Chipochipyelaculturalevents_20240312_122836_208.jpg"),
+        license: "CC BY-SA 4.0", licenseUrl: CC_BY_SA,
+      },
+      {
+        src: drum, focus: "50% 40%", caption: "A hand-carved, painted drum",
+        alt: "A large wooden drum with a cowhide top and a carved, painted face",
+        photographer: "Tsinkala", source: commons("African_Traditional_Drum_on_Sale.jpg"),
+        license: "CC BY-SA 4.0", licenseUrl: CC_BY_SA,
+      },
+    ],
+  },
+  {
+    id: "crafts",
+    short: "Crafts", // label on small screens
+    art: "Crafts",
+    photos: [
+      {
+        src: stoneBowls, focus: "50% 60%", caption: "Carved and painted stone bowls",
+        alt: "Rows of carved stone bowls painted with animals, laid out for sale",
+        photographer: "Tsinkala", source: commons("Beautiful_stone_plates.jpg"),
+        license: "CC BY-SA 4.0", licenseUrl: CC_BY_SA,
+      },
+      {
+        src: carvings, focus: "50% 55%", caption: "Carved wooden figures and bowls",
+        alt: "Brightly painted carved figures and bowls on a market table",
+        photographer: "Tsinkala", source: commons("Beautiful_artworks.jpg"),
+        license: "CC BY-SA 4.0", licenseUrl: CC_BY_SA,
+      },
+    ],
+  },
+  {
+    id: "visual",
+    short: "Art", // label on small screens
+    art: "Painting and sculpture",
+    photos: [
+      {
+        src: woodPlate, focus: "50% 55%", caption: "A painted wooden plate",
+        alt: "A wooden plate painted with a rhino under an acacia tree",
+        photographer: "Tsinkala", source: commons("Big_Wooden_Plate_with_Animal_Artwork.jpg"),
+        license: "CC BY-SA 4.0", licenseUrl: CC_BY_SA,
+      },
+      {
+        src: wireBike, focus: "45% 60%", caption: "A wire sculpture from Kitwe",
+        alt: "A motorbike sculpture made from recycled wire and tyre rubber",
+        photographer: "Hans Hillewaert", source: commons("Wire_Bike_in_Zambia.jpg"),
+        license: "CC BY-SA 3.0", licenseUrl: CC_BY_SA_3,
+      },
+    ],
+  },
 ];
