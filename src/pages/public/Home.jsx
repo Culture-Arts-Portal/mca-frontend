@@ -4,7 +4,6 @@ import { getServices } from "../../api/services";
 import { useAuth } from "../../context/AuthContext";
 import ServiceCard from "../../components/ServiceCard";
 import HeroCollage from "../../components/home/HeroCollage";
-import { CEREMONIES } from "../../components/home/heritage";
 
 // The journey every service follows, from the citizen's side.
 const STEPS = [
@@ -54,26 +53,6 @@ export default function Home() {
           </ul>
         </section>
       )}
-
-      <section className="home-section heritage">
-        <div className="heritage__intro">
-          <h2>Every province, every people</h2>
-          <p className="lead">
-            Zambia’s ceremonies, music, dance and crafts come from many peoples. This service is for all of
-            them, from the Barotse floodplain to the Luangwa valley. Here are a few of the ceremonies held
-            across the country.
-          </p>
-        </div>
-        <ul className="heritage__list">
-          {CEREMONIES.map((c) => (
-            <li key={c.name} className="heritage__item">
-              <span className="heritage__name">{c.name}</span>
-              <span className="heritage__where">{c.people} · {c.province}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="heritage__motto">One Zambia, One Nation</p>
-      </section>
 
       <section className="home-section">
         <h2>How it works</h2>

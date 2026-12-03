@@ -288,14 +288,6 @@ h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.2; margi
 }
 
 /* Every province, every people */
-.heritage__intro { max-width: 44rem; }
-.heritage__intro h2 { font-size: 1.6rem; font-weight: 700; margin: 0 0 0.75rem; }
-.heritage__intro .lead { margin-top: 0; }
-.heritage__list { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 0.6rem; }
-.heritage__item { display: grid; gap: 0.1rem; padding: 0.8rem 1rem; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--copper); }
-.heritage__name { font-family: var(--font-display); font-weight: 600; }
-.heritage__where { color: var(--muted); font-size: 0.95rem; }
-.heritage__motto { margin: 1.5rem 0 0; font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; color: var(--green); }
 
 /* Home: sections */
 .home-section { padding: 2.5rem 0 0.5rem; border-top: 1px solid var(--line); margin-top: 1.5rem; }

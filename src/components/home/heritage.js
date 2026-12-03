@@ -12,6 +12,9 @@ import stoneBowls from "../../assets/arts/plates.jpg";
 import carvings from "../../assets/arts/gourds.jpg";
 import woodPlate from "../../assets/arts/woodplate.jpg";
 import wireBike from "../../assets/arts/wirebike.jpg";
+import baskets from "../../assets/arts/baskets.jpg";
+import claypots from "../../assets/arts/pots.jpg";
+import carver from "../../assets/arts/carver.jpg";
 
 const CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/";
 
@@ -54,20 +57,6 @@ export const SLIDES = [
     source: "https://commons.wikimedia.org/wiki/File:Makishi_dancers_in_action_3.jpg",
   },
 ].map((s) => ({ ...s, license: "CC BY-SA 4.0", licenseUrl: CC_BY_SA }));
-
-// A few of the traditional ceremonies celebrated across the country, by province.
-export const CEREMONIES = [
-  { name: "Chibwela Kumushi", people: "Lenje", province: "Central" },
-  { name: "Ncwala", people: "Ngoni", province: "Eastern" },
-  { name: "Kulamba", people: "Chewa", province: "Eastern" },
-  { name: "Mutomboko", people: "Lunda", province: "Luapula" },
-  { name: "Likumbi lya Mize", people: "Luvale", province: "North-Western" },
-  { name: "Ukusefya pa Ng’wena", people: "Bemba", province: "Northern" },
-  { name: "Lwiindi Gonde", people: "Tonga", province: "Southern" },
-  { name: "Shimunenga", people: "Ila", province: "Southern" },
-  { name: "Kuomboka", people: "Lozi", province: "Western" },
-  { name: "Kazanga", people: "Nkoya", province: "Western" },
-];
 
 // ---------- The home page collage ----------
 // Each tile shows one art form and moves through its own photos. All from Wikimedia Commons
@@ -121,6 +110,24 @@ export const TILES = [
         src: carvings, focus: "50% 55%", caption: "Carved wooden figures and bowls",
         alt: "Brightly painted carved figures and bowls on a market table",
         photographer: "Tsinkala", source: commons("Beautiful_artworks.jpg"),
+        license: "CC BY-SA 4.0", licenseUrl: CC_BY_SA,
+      },
+      {
+        src: baskets, focus: "50% 50%", caption: "Woven baskets and straw hats",
+        alt: "Woven baskets and straw hats stacked at a roadside stall",
+        photographer: "Hans Hillewaert", source: commons("Straw_hats_and_baskets.jpg"),
+        license: "CC BY-SA 4.0", licenseUrl: CC_BY_SA,
+      },
+      {
+        src: claypots, focus: "50% 65%", caption: "Clay pots by the Zambezi",
+        alt: "Rows of hand-made clay pots on the sand beside the Zambezi river",
+        photographer: "Kisho images", source: commons("Clay_Gourds,_Zambezi_Zambia.jpg"),
+        license: "CC BY-SA 4.0", licenseUrl: CC_BY_SA,
+      },
+      {
+        src: carver, focus: "50% 55%", caption: "A carver shaping a wooden plate",
+        alt: "A craftsman seated outside a market stall, carving a wooden plate",
+        photographer: "Tsinkala", source: commons("Crafting_a_plate.jpg"),
         license: "CC BY-SA 4.0", licenseUrl: CC_BY_SA,
       },
     ],

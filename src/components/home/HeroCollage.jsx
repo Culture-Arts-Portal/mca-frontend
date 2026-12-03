@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { TILES } from "./heritage";
 
-const STEP = 4500; // ms: every step, the next tile moves on to its next photo
+const PHOTO_TIME = 3000; // ms: each tile shows a photo for 3 seconds
+// The tiles take turns, so a different tile changes every 750 ms and they never all switch at once.
+const STEP = PHOTO_TIME / TILES.length;
 
 // A collage of Zambian art forms: ceremony and dance, music, crafts, painting and sculpture.
-// The tiles change one at a time, so the collage keeps moving without everything changing at once.
+// Each tile changes every 3 seconds, staggered so only one tile changes at a time.
 // Accessible: pauses on hover or keyboard focus, has a pause button (WCAG 2.2.2), and stays still
 // for people who ask their device for reduced motion.
 export default function HeroCollage() {
