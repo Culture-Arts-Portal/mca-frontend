@@ -14,12 +14,16 @@ function feeFor(schema, values, baseFee) {
 // Names match when they're the same ignoring capitals and spaces (the backend's rule, API.md).
 const squash = (name) => name.toLowerCase().replace(/\s+/g, "");
 
-export default function DynamicForm({ schema, baseFee = 0, onSubmit, fileHandlers, accountName = "" }) {
+// initial: earlier answers to start from (e.g. when fixing a returned application).
+// submitLabel: the button text, e.g. "Resubmit application".
+export default function DynamicForm({
+  schema, baseFee = 0, onSubmit, fileHandlers, accountName = "", initial, submitLabel = "Submit application",
+}) {
   const steps = schema.steps ?? [];
   const labels = labelsOf(schema);
   const reviewIndex = steps.length; // the review screen comes after the last schema step
 
-  const [values, setValues] = useState(() => initialValues(schema));
+  const [values, setValues] = useState(() => ({ ...initialValues(schema), ...initial }));
   const [stepIndex, setStepIndex] = useState(0);
   const [errors, setErrors] = useState({});
   const [declared, setDeclared] = useState(false);
@@ -215,7 +219,7 @@ export default function DynamicForm({ schema, baseFee = 0, onSubmit, fileHandler
         )}
         {onReview ? (
           <button type="button" className="btn" onClick={handleSubmit} disabled={submitting}>
-            {submitting ? "Submitting…" : "Submit application"}
+            {submitting ? "Submitting…" : submitLabel}
           </button>
         ) : (
           <button type="button" className="btn" onClick={handleContinue}>Continue</button>
